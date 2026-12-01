@@ -151,7 +151,7 @@ def summarise_scalp_maps(result, window_s, snapshot_times_s):
 
 
 def plot_erp_topomap(result, window_table, config):
-    """Return draft F2 with the Pz ERP (uV, subject SEM) and window-mean scalp maps."""
+    """Return F2 with the Pz ERP (uV, subject SEM) and window-mean scalp maps."""
     conditions = ("standard", "target", "distractor", "target_minus_standard")
     labels = ("Standard", "Target", "Distractor", "Target - standard")
     colors = {"standard": "tab:blue", "target": "tab:orange", "distractor": "tab:green"}
@@ -194,8 +194,7 @@ def plot_erp_topomap(result, window_table, config):
         axes.append(ax)
     fig.colorbar(image, ax=axes, shrink=0.7, label="Amplitude (µV)")
     fig.suptitle(
-        f"F2 draft: {n_subjects} subjects (visual QC pending)\n"
-        "Scalp maps use mean electrode positions in head coordinates",
+        f"F2: {n_subjects} subjects\nScalp maps use mean electrode positions in head coordinates",
         fontsize=config["erp"]["font_size"] + 1,
     )
     return fig
@@ -228,7 +227,7 @@ def plot_topomap_timecourse(result, snapshot_table, config):
             axes[row, column].set_title(f"{label}\n{actual_ms:g} ms", fontsize=config["erp"]["font_size"])
     fig.colorbar(image, ax=axes.ravel().tolist(), shrink=0.7, label="Amplitude (µV)")
     fig.suptitle(
-        f"Scalp ERP time course: {len(result['subjects'])} subjects (visual QC pending)\n"
+        f"Scalp ERP time course: {len(result['subjects'])} subjects\n"
         "Common amplitude scale; mean electrode positions in head coordinates",
         fontsize=config["erp"]["font_size"] + 1,
     )

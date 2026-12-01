@@ -227,7 +227,7 @@ def run_dl_grid(
     allow_fewer_splits=False,
     log=print,
 ):
-    """Train and evaluate `model` ('eegnet' or 'shallow') for every (task, setting, window).
+    """Train and evaluate `model` (a key of `NETWORKS`) for every (task, setting, window).
 
     One CSV per combination (protocol §7). Data of a task are loaded once for all windows / settings.
     `subjects`: optional subset for quick checks; its outputs go to results/dev/ and the fold file is not used.

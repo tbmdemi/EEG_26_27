@@ -2,28 +2,45 @@
 \section{Kết quả}
 \label{ch:results}
 
-Mọi kết quả dưới đây dùng bản phát hành dữ liệu v2 và các lần chạy đầy đủ của mọi mô hình. Kết quả vẫn là sơ bộ cho đến khi xong các kiểm tra còn lại ở Mục~\ref{ch:conclusion}.
-
 \subsection{ERP}
 \label{sec:res-erp}
 \label{sec:res-preproc}
-Trong 22\,751 trial đúng của nhóm cuối cùng, 90.5\% còn lại sau khi loại artefact. Target gây ra một sóng dương lớn ở vùng trung tâm-đỉnh, không có ở standard (Hình~\ref{fig:erp}). Tại Pz, ERP trung bình nhóm của target đạt đỉnh ở 484~ms (9.46~µV, SEM 0.50); tại 500~ms hiệu target trừ standard là 8.61 (SEM 0.48)~µV. Distractor gây ra sóng dương nhỏ hơn, đạt đỉnh muộn hơn (504~ms). Theo từng người, trung vị đỉnh P300 tại Pz là 10.34~µV ở 484~ms (IQR 448 đến 562~ms) với target và 7.91~µV ở 504~ms với distractor.
+Trong 22\,751 trial đúng của nhóm cuối cùng, 90.5\% còn lại sau khi loại artefact. Target gây ra một sóng dương lớn ở vùng trung tâm-đỉnh, không có ở standard (Hình~\ref{fig:erp}). Tại Pz, ERP trung bình nhóm của target đạt đỉnh ở 484~ms (9.46~µV, SEM 0.50); tại 500~ms hiệu target trừ standard là 8.61 (SEM 0.48)~µV. Distractor gây ra sóng dương nhỏ hơn, đạt đỉnh muộn hơn (504~ms).
 
 \begin{figure}[H]
 \centering
 \reportfig[width=0.9\linewidth]{F2_erp_topomap.pdf}
-\caption{ERP (F2). Trên: trung bình nhóm tại Pz, trung bình (vùng tô: SEM) qua 35 người. Dưới: bản đồ da đầu trung bình trong 250 đến 600~ms (khoảng màu xám) theo từng lớp và cho hiệu target trừ standard.}
+\caption{ERP (F2). Trên: trung bình nhóm với trọng số bằng nhau tại Pz qua 35 người; vùng tô: SEM qua người tham gia; dải xám: khoảng thời gian của bản đồ da đầu. Dưới: điện thế da đầu trung bình theo từng lớp và cho hiệu target trừ standard trong 250 đến 600~ms (các mẫu ghi được: 252 đến 600~ms). Kênh được ghép theo tên trước khi trung bình qua người; bản đồ nhóm dùng vị trí điện cực trung bình trong hệ toạ độ đầu.}
 \label{fig:erp}
 \end{figure}
 
-\subsection{Hiệu năng phân loại (RQ1)}
-\label{sec:res-rq1}
-Mọi mô hình đều vượt xa mức ngẫu nhiên ở mọi thiết lập và cửa sổ (Bảng~\ref{tab:rq1}). Trong từng người, \code{xdawn_rg} tốt nhất (trung vị độ chính xác cân bằng 0.949, AUC 0.995), theo sát là EEGNet (0.941) và \code{lda_tw} (0.939). Giữa người, EEGNet tốt nhất (0.924, AUC 0.979). Cửa sổ \code{early}, kết thúc trước phần lớn phản hồi, làm độ chính xác cân bằng tốt nhất giảm 0.074 trong từng người và 0.094 giữa người. Người khó nhất ở thiết lập trong từng người là sub-07, chỉ còn 31 target.
+\subsubsection{Ứng viên đỉnh P300 (mô tả)}
+\label{sec:p300-candidates}
+Bảng~\ref{tab:p300-candidates} tóm tắt các cực đại có dấu của ERP trung bình từng người tại Pz. Năm ứng viên target và một ứng viên distractor bị gắn cờ theo quy tắc đo đỉnh, trong đó có một cực đại target nằm đúng biên 600~ms ở sub-38. Mọi ứng viên có cờ đều được đưa vào phần tóm tắt; không người nào bị loại vì phép đo này. Đây là các ứng viên mô tả, không phải thành phần P300 đã được xác nhận ở mọi người.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Phân loại target với standard, N = 35 người. Độ chính xác cân bằng (Bal. acc.) và AUC: trung vị [IQR]; F1 của lớp target: trung bình (SD). In đậm: tốt nhất theo từng thiết lập và cửa sổ ở mỗi cột.}
+\caption{Ứng viên đỉnh tại Pz trong 300 đến 600~ms, N = 35 người mỗi lớp. Biên độ và latency: trung vị [Q1, Q3] qua người tham gia. Các quan sát có cờ vẫn được giữ.}
+\label{tab:p300-candidates}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Lớp} & \textbf{Biên độ (µV)} & \textbf{Latency (ms)} & \textbf{Có cờ (n)} \\
+\midrule
+Target & 10.34 [9.03, 12.60] & 484 [448, 562] & 5 \\
+Distractor & 7.91 [7.02, 9.27] & 504 [440, 540] & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hiệu năng phân loại (RQ1)}
+\label{sec:res-rq1}
+Cả 20 tổ hợp mô hình, thiết lập và cửa sổ đều có trung vị độ chính xác cân bằng của nhóm trên mức ngẫu nhiên (0.5; Bảng~\ref{tab:rq1}, Hình~\ref{fig:rq1}). Trong bốn mô hình định trước, ở cửa sổ \code{full} \code{xdawn_rg} có trung vị trong từng người cao nhất (0.949, AUC 0.995), tiếp theo là EEGNet (0.941) và \code{lda_tw} (0.939); giữa người, EEGNet dẫn đầu (0.924, AUC 0.979). Với mỗi mô hình, trung vị nhóm ở \code{early} đều thấp hơn ở \code{full}. Với các mô hình dẫn đầu ở cửa sổ đầy đủ, trung vị giảm còn 0.873 trong từng người (\code{xdawn_rg}) và 0.830 giữa người (EEGNet). Trong bốn mô hình này, EEGNet có trung vị cao nhất ở cửa sổ \code{early} trong cả hai thiết lập (lần lượt 0.875 và 0.830). Độ biến thiên giữa người khá lớn, nhất là \code{shallow} trong từng người ở \code{early} (IQR 0.587 đến 0.875); một số điểm trong từng người ở \code{early} thấp hơn mức ngẫu nhiên. EEG-Inception, được thêm sau khi đã có các kết quả này, có trung vị cao nhất ở ba trong bốn điều kiện (0.877 trong từng người ở \code{early}; 0.929 và 0.845 giữa người) và ngang \code{xdawn_rg} trong từng người ở \code{full} (0.948 so với 0.949). Ưu thế ghép cặp của nó so với EEGNet nhỏ (trung vị $+0.007$ đến $+0.011$, tốt hơn ở 20 đến 23 trên 35 người) và không có ý nghĩa sau hiệu chỉnh Holm qua bốn điều kiện ($p$ nhỏ nhất = 0.076). Các so sánh này chỉ mang tính mô tả.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Phân loại target với standard, N = 35 người. Độ chính xác cân bằng (Bal. acc.) và AUC: trung vị [IQR]; F1 của lớp target: trung bình (SD). In đậm: tốt nhất theo từng thiết lập và cửa sổ ở mỗi cột. $^{\dagger}$Thêm sau phân tích chính; không được xét trong so sánh RQ2.}
 \label{tab:rq1}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lllccc}
@@ -34,21 +51,25 @@ Mọi mô hình đều vượt xa mức ngẫu nhiên ở mọi thiết lập v�
 \code{xdawn_rg} & within & full & \textbf{0.949 [0.893, 0.966]} & \textbf{0.995 [0.981, 0.998]} & \textbf{0.862 (0.156)} \\
 \code{eegnet} & within & full & 0.941 [0.898, 0.965] & 0.981 [0.965, 0.993] & 0.795 (0.147) \\
 \code{shallow} & within & full & 0.901 [0.824, 0.933] & 0.964 [0.915, 0.984] & 0.717 (0.178) \\
+\code{eeginception}$^{\dagger}$ & within & full & 0.948 [0.908, 0.970] & 0.990 [0.973, 0.996] & 0.821 (0.136) \\
 \midrule
 \code{lda_tw} & within & early & 0.849 [0.808, 0.930] & 0.946 [0.915, 0.984] & 0.723 (0.170) \\
 \code{xdawn_rg} & within & early & 0.873 [0.809, 0.927] & \textbf{0.970 [0.920, 0.991]} & \textbf{0.747 (0.192)} \\
-\code{eegnet} & within & early & \textbf{0.875 [0.777, 0.923]} & 0.945 [0.865, 0.980] & 0.662 (0.166) \\
+\code{eegnet} & within & early & 0.875 [0.777, 0.923] & 0.945 [0.865, 0.980] & 0.662 (0.166) \\
 \code{shallow} & within & early & 0.773 [0.587, 0.875] & 0.864 [0.648, 0.954] & 0.525 (0.231) \\
+\code{eeginception}$^{\dagger}$ & within & early & \textbf{0.877 [0.820, 0.937]} & 0.957 [0.903, 0.982] & 0.699 (0.179) \\
 \midrule
 \code{lda_tw} & cross & full & 0.855 [0.817, 0.913] & 0.944 [0.929, 0.975] & 0.694 (0.106) \\
 \code{xdawn_rg} & cross & full & 0.872 [0.848, 0.931] & 0.961 [0.944, 0.981] & 0.697 (0.136) \\
-\code{eegnet} & cross & full & \textbf{0.924 [0.866, 0.948]} & \textbf{0.979 [0.960, 0.991]} & 0.745 (0.126) \\
-\code{shallow} & cross & full & 0.905 [0.871, 0.942] & 0.978 [0.963, 0.991] & \textbf{0.749 (0.139)} \\
+\code{eegnet} & cross & full & 0.924 [0.866, 0.948] & 0.979 [0.960, 0.991] & 0.745 (0.126) \\
+\code{shallow} & cross & full & 0.905 [0.871, 0.942] & 0.978 [0.963, 0.991] & 0.749 (0.139) \\
+\code{eeginception}$^{\dagger}$ & cross & full & \textbf{0.929 [0.873, 0.961]} & \textbf{0.986 [0.968, 0.995]} & \textbf{0.780 (0.133)} \\
 \midrule
 \code{lda_tw} & cross & early & 0.796 [0.750, 0.848] & 0.891 [0.855, 0.938] & 0.551 (0.121) \\
-\code{xdawn_rg} & cross & early & 0.813 [0.749, 0.868] & \textbf{0.922 [0.883, 0.961]} & 0.547 (0.133) \\
-\code{eegnet} & cross & early & \textbf{0.830 [0.780, 0.876]} & 0.919 [0.859, 0.966] & \textbf{0.594 (0.138)} \\
+\code{xdawn_rg} & cross & early & 0.813 [0.749, 0.868] & 0.922 [0.883, 0.961] & 0.547 (0.133) \\
+\code{eegnet} & cross & early & 0.830 [0.780, 0.876] & 0.919 [0.859, 0.966] & 0.594 (0.138) \\
 \code{shallow} & cross & early & 0.792 [0.715, 0.865] & 0.899 [0.808, 0.953] & 0.543 (0.146) \\
+\code{eeginception}$^{\dagger}$ & cross & early & \textbf{0.845 [0.797, 0.902]} & \textbf{0.936 [0.895, 0.975]} & \textbf{0.632 (0.125)} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -56,13 +77,15 @@ Mọi mô hình đều vượt xa mức ngẫu nhiên ở mọi thiết lập v�
 \begin{figure}[H]
 \centering
 \reportfig{F3_balanced_accuracy.pdf}
-\caption{Độ chính xác cân bằng theo mô hình, thiết lập và cửa sổ (F3). Hình đang được chuẩn bị (R3); số liệu nằm ở Bảng~\ref{tab:rq1}.}
+\caption{Độ chính xác cân bằng cho target với standard (F3; N = 35 người ở mọi điều kiện). Hàng: đánh giá trong từng người và giữa người; cột: \code{full} (0 đến 800~ms) và \code{early} (0 đến 450~ms). Mỗi chấm là một người: trung bình cộng điểm của năm fold kiểm tra (CV khối) với within, hoặc điểm của người đó khi nằm trong fold kiểm tra với cross. Hộp trải từ Q1 đến Q3 với vạch trung vị; râu tới quan sát xa nhất trong phạm vi 1.5 IQR. Mọi người, kể cả ngoại lai, đều được vẽ thành chấm. Nét đứt: mức ngẫu nhiên (0.5). Hộp xanh: mô hình cổ điển; hộp nâu nhạt: mạng sâu.}
 \label{fig:rq1}
 \end{figure}
 
 \subsection{Học máy cổ điển và học sâu (RQ2)}
 \label{sec:res-rq2}
 Mô hình cổ điển tốt nhất là \code{xdawn_rg} và mô hình DL tốt nhất là EEGNet ở cả hai thiết lập. Trong từng người, hai mô hình không khác nhau về độ chính xác cân bằng ($p$ hiệu chỉnh Holm = 0.74), nhưng \code{xdawn_rg} có AUC cao hơn ($p = 1.0 \times 10^{-5}$). Giữa người, EEGNet tốt hơn ở cửa sổ \code{full} trên cả hai chỉ số (độ chính xác cân bằng $+0.020$, $p = 1.7 \times 10^{-4}$, $r = 0.75$, tốt hơn ở 28 trên 35 người; AUC $p = 2.4 \times 10^{-5}$); ở cửa sổ \code{early} khác biệt không có ý nghĩa (Bảng~\ref{tab:rq2}, Hình~\ref{fig:rq2}). EEGNet cũng tốt hơn rõ rệt so với ShallowConvNet trong từng người (tốt hơn ở 34 trên 35 người, $p < 10^{-7}$).
+
+\textbf{Phân tích độ nhạy.} Khi thay EEGNet bằng EEG-Inception, kết quả trong từng người không đổi: không khác \code{xdawn_rg} về độ chính xác cân bằng ($p$ hiệu chỉnh Holm = 0.52 và 0.79), và \code{xdawn_rg} vẫn có AUC cao hơn ($p$ = 0.013 ở cả hai cửa sổ). Giữa người, EEG-Inception tốt hơn \code{xdawn_rg} ở cả hai cửa sổ: $+0.034$ ở \code{full} ($p = 6.7 \times 10^{-4}$, $r = 0.68$, tốt hơn ở 26 trên 35 người) và $+0.025$ ở \code{early} ($p = 2.0 \times 10^{-4}$, $r = 0.74$, tốt hơn ở 29 trên 35 người), điều mà EEGNet chưa đạt. Vì EEG-Inception được thêm sau khi có kết quả chính, phân tích này chỉ củng cố chứ không thay thế phép so sánh đã định trước.
 
 \begin{table}[H]
 \centering
@@ -98,7 +121,7 @@ AUC & cross & early & 0.922 & 0.919 & $+0.006$ & 245 & 0.259 & 0.259 & $+0.22$ \
 \label{sec:res-rq3}
 \textbf{Spatial pattern.} Trong các mô hình giữa người với cửa sổ \code{full}, bộ lọc không gian quan trọng nhất của mọi fold đều có pattern vùng trung tâm-đỉnh giống bản đồ P300 ($|r|$ = 0.61 đến 0.91; Hình~\ref{fig:rq3-patterns}). Bỏ bất kỳ một bộ lọc nào chỉ làm giảm tối đa 0.018 AUC, nên thông tin được trải trên nhiều bộ lọc dư thừa, phần lớn giống P300.
 
-\textbf{Attribution theo thời gian.} Attribution tăng từ khoảng 250~ms và đạt đỉnh ở 495~ms, trước trung vị thời điểm phản hồi (Hình~\ref{fig:rq3-ig}). Sau 450~ms, vùng P300 có độ tập trung cao hơn vùng vận động (1.20 so với 1.05, $p$ = 0.002), và sau phần lớn phản hồi (600 đến 800~ms) vùng vận động không nhận nhiều hơn một kênh trung bình (0.99). LDA cổ điển cho cùng bức tranh: activation pattern của nó khớp với bản đồ P300 sau 450~ms (tương quan không gian 0.99) và nhỏ tại C3 (0.14~µV so với 0.55~µV tại Pz).
+\textbf{Attribution theo thời gian.} Attribution tăng từ khoảng 250~ms và đạt đỉnh ở 495~ms, trước trung vị thời điểm phản hồi (Hình~\ref{fig:rq3-ig}). Sau 450~ms, vùng P300 có độ tập trung cao hơn vùng vận động (1.20 so với 1.05, $p$ = 0.002), và sau phần lớn phản hồi (600 đến 800~ms) vùng vận động không nhận nhiều hơn một kênh trung bình (0.99). LDA cổ điển cho cùng bức tranh: activation pattern của nó khớp với bản đồ P300 sau 450~ms (tương quan không gian 0.99) và nhỏ tại C3 (0.14~µV so với 0.55~µV tại Pz; Hình~\ref{fig:rq3-lda}).
 
 \textbf{Tác vụ đối chứng.} Distractor, vốn không cần phản hồi, được phân biệt với standard gần tốt như target (trung vị EEGNet 0.84 đến 0.87 ở cửa sổ \code{full}), trong khi target với distractor là khó nhất (0.68 đến 0.72) và giảm nhiều nhất ở cửa sổ \code{early}. Khi không có phản hồi (\code{dis_std}), vùng vận động chỉ nhận attribution bằng một kênh trung bình sau 250~ms (Bảng~\ref{tab:rq3-enrichment}). Khi có phản hồi, nó vượt mức nền này trong khoảng 250 đến 600~ms, và trong \code{tgt_dis} nó trở thành vùng nhận attribution nhiều nhất (đỉnh ở 456~ms, trước trung vị thời điểm phản hồi).
 
@@ -118,7 +141,32 @@ AUC & cross & early & 0.922 & 0.919 & $+0.006$ & 245 & 0.259 & 0.259 & $+0.22$ \
 \end{tabular}
 \end{table}
 
-\textbf{Trả lời RQ3.} Các đặc trưng EEGNet học được có thể giải thích: quyết định của mô hình chủ yếu dựa vào P3b vùng trung tâm-đỉnh, cũng là tín hiệu LDA cổ điển dùng. Một phần nhỏ hơn đến từ hoạt động trung tâm trái bắt đầu trước khi nhấn phím, nhiều khả năng là chuẩn bị vận động, và một phần của nó nằm trong cửa sổ \code{early}.
+\textbf{Kiểm tra rò rỉ và nhiễu vận động.} Bảng~\ref{tab:rq3-control} tóm tắt các kiểm tra ở Mục~\ref{sec:control-methods}. Khi huấn luyện trên baseline trước kích thích hoặc với nhãn bị xáo trộn, \code{lda_tw} chỉ đạt mức ngẫu nhiên (trung vị AUC 0.508 và 0.492), nên cross-validation không làm rò rỉ thông tin về lớp. Mô hình huấn luyện trên distractor với standard, chưa từng thấy phản hồi nào, phát hiện target gần tốt như mô hình huấn luyện trên target (\code{full}: AUC 0.944 so với 0.984; \code{early}: 0.912 so với 0.949; trung vị hiệu ghép cặp 0.028 và 0.025, thấp hơn ở 33 trên 35 người). Cũng mô hình đó không phân biệt được target với distractor (0.450 và 0.496), tức là nó dựa vào hoạt động chung của hai lớp hiếm. Lấy trung bình mỗi kênh bên trái với kênh đối xứng bên phải, tức bỏ hoạt động lệch bên, gần như không làm đổi AUC (0.979 và 0.949). Tuy vậy, riêng các kênh lệch bên phân biệt được target với distractor khi mô hình được huấn luyện trên target (0.748) nhưng không làm được khi huấn luyện trên distractor (0.497). Ở cửa sổ \code{early}, target có phản hồi nhanh được phát hiện tốt hơn target có phản hồi chậm (0.964 so với 0.939, tốt hơn ở 31 trên 35 người, Wilcoxon $p < 10^{-6}$); ở cửa sổ \code{full} chênh lệch nhỏ (0.991 so với 0.984).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kiểm tra rò rỉ và nhiễu vận động (\code{lda_tw}, trong từng người, trung vị AUC qua 35 người; mức ngẫu nhiên 0.5). Huấn luyện: cặp lớp dùng để fit mô hình; Kiểm tra: cặp lớp được chấm. tgt: target, std: standard, dis: distractor.}
+\label{tab:rq3-control}
+\begin{tabular}{lllcc}
+\toprule
+\textbf{Kiểm tra} & \textbf{Huấn luyện} & \textbf{Kiểm tra trên} & \textbf{full} & \textbf{early} \\
+\midrule
+Tham chiếu & tgt vs std & tgt vs std & 0.984 & 0.949 \\
+Rò rỉ: baseline trước kích thích & tgt vs std & tgt vs std & \multicolumn{2}{c}{0.508 ($-200$ đến 0~ms)} \\
+Rò rỉ: xáo trộn nhãn & tgt vs std & tgt vs std & 0.492 & -- \\
+Chuyển tác vụ & dis vs std & tgt vs std & 0.944 & 0.912 \\
+Chuyển tác vụ & dis vs std & tgt vs dis & 0.450 & 0.496 \\
+Thời gian phản ứng & tgt vs std & tgt nhanh vs std & 0.991 & 0.964 \\
+Thời gian phản ứng & tgt vs std & tgt chậm vs std & 0.984 & 0.939 \\
+Kênh đối xứng & tgt vs std & tgt vs std & 0.979 & 0.949 \\
+Kênh lệch bên & tgt vs std & tgt vs dis & 0.748 & 0.612 \\
+Kênh lệch bên & dis vs std & tgt vs dis & 0.497 & 0.509 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Trả lời RQ3.} Các đặc trưng EEGNet học được có thể giải thích: quyết định của mô hình chủ yếu dựa vào P3b vùng trung tâm-đỉnh, cũng là tín hiệu LDA cổ điển dùng. Một phần nhỏ hơn đến từ hoạt động trung tâm trái bắt đầu trước khi nhấn phím, nhiều khả năng là chuẩn bị vận động, và một phần của nó nằm trong cửa sổ \code{early}. Một bộ giải mã chưa từng thấy phản hồi chỉ mất khoảng 0.03 AUC, đó là giới hạn trên của phần đóng góp này.
 
 \begin{figure}[H]
 \centering
@@ -132,4 +180,11 @@ AUC & cross & early & 0.922 & 0.919 & $+0.006$ & 245 & 0.259 & 0.259 & $+0.22$ \
 \reportfig[width=0.95\linewidth]{F5b_eegnet_saliency_cross.pdf}
 \caption{Integrated Gradients của EEGNet, giữa người (F5b): attribution tuyệt đối theo kênh và thời gian, diễn biến theo thời gian của vùng P300 và vùng vận động (nét đứt: cuối cửa sổ \code{early}; nét chấm: trung vị RT) và bản đồ da đầu theo từng bin thời gian.}
 \label{fig:rq3-ig}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\reportfig[width=0.95\linewidth]{F5c_lda_patterns.pdf}
+\caption{Activation pattern của \code{lda_tw}, giữa người (F5c), trung bình qua năm fold. Trái: pattern ở vùng P300 và vùng vận động trái theo từng bin 50~ms (vùng tô: khoảng nhỏ nhất đến lớn nhất qua các fold; nét đứt: cuối cửa sổ \code{early}). Phải: bản đồ da đầu theo từng bin thời gian của mô hình \code{full} (trên) và \code{early} (dưới).}
+\label{fig:rq3-lda}
 \end{figure}

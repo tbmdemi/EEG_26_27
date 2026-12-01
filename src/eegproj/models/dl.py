@@ -1,8 +1,8 @@
-"""Deep-learning classifiers for single-trial ERP classification (protocol §6): EEGNet and ShallowConvNet.
+"""Deep-learning classifiers for single-trial ERP classification (protocol §6): EEGNet, ShallowConvNet, EEG-Inception.
 
-Both networks are written out in plain PyTorch, following the published architectures
+All networks are written out in plain PyTorch, following the published architectures
 (EEGNet-8,2: Lawhern et al., 2018; ShallowFBCSPNet: Schirrmeister et al., 2017; same layer layout as
-braindecode's `EEGNetv4` / `ShallowFBCSPNet`). Keeping the layers explicit and named (`temporal`, `spatial`, ...)
+braindecode's `EEGNetv4` / `ShallowFBCSPNet`; EEG-Inception: Santamaria-Vazquez et al., 2020). Keeping the layers explicit and named (`temporal`, `spatial`, ...)
 lets the explainability step (R1) read the EEGNet spatial filters and run Integrated Gradients directly.
 
 `TorchClassifier` wraps a network with a scikit-learn-like interface. Everything learned from data is fitted
@@ -126,7 +126,82 @@ class ShallowConvNet(nn.Module):
         """No weight constraint in the original ShallowFBCSPNet."""
 
 
-NETWORKS = {"eegnet": EEGNet, "shallow": ShallowConvNet}
+class EEGInception(nn.Module):
+    """EEG-Inception (Santamaria-Vazquez et al., 2020), theo code Keras gốc của tác giả.
+
+    Khối 1: 3 nhánh temporal conv (0.5 / 0.25 / 0.125 s) -> depthwise spatial conv (x2) -> ghép -> pool 4.
+    Khối 2: 3 nhánh temporal conv ngắn hơn 4 lần -> ghép -> pool 2. Khối 3: conv 8 rồi 4 mẫu, mỗi conv pool 2.
+    Input `x`: (batch, channels, samples). Output: logits (batch, n_classes).
+    Với 8 kênh, 128 mẫu ở 128 Hz có đúng 14926 tham số như bài báo.
+    """
+
+    def __init__(
+        self,
+        n_channels,
+        n_samples,
+        sfreq,
+        n_filters=8,
+        scales_s=(0.5, 0.25, 0.125),
+        depth_multiplier=2,
+        drop_prob=0.25,
+        n_classes=2,
+    ):
+        super().__init__()
+        scales = [int(s * sfreq) for s in scales_s]  # 64, 32, 16 mẫu ở 128 Hz
+        n_dw = n_filters * depth_multiplier
+        n_cat = n_filters * len(scales)
+
+        def norm_act(n):
+            return [nn.BatchNorm2d(n), nn.ELU(), nn.Dropout(drop_prob)]
+
+        self.inception1 = nn.ModuleList(
+            nn.Sequential(
+                nn.Conv2d(1, n_filters, (1, k), padding="same"),
+                *norm_act(n_filters),
+                nn.Conv2d(n_filters, n_dw, (n_channels, 1), groups=n_filters, bias=False),
+                *norm_act(n_dw),
+            )
+            for k in scales
+        )
+        self.inception2 = nn.ModuleList(
+            nn.Sequential(
+                nn.Conv2d(n_dw * len(scales), n_filters, (1, k // 4), padding="same", bias=False), *norm_act(n_filters)
+            )
+            for k in scales
+        )
+        self.pool1, self.pool2 = nn.AvgPool2d((1, 4)), nn.AvgPool2d((1, 2))
+        self.block3 = nn.Sequential(
+            nn.Conv2d(n_cat, n_cat // 2, (1, 8), padding="same", bias=False),
+            nn.BatchNorm2d(n_cat // 2),
+            nn.ELU(),
+            nn.AvgPool2d((1, 2)),
+            nn.Dropout(drop_prob),
+            nn.Conv2d(n_cat // 2, n_cat // 4, (1, 4), padding="same", bias=False),
+            nn.BatchNorm2d(n_cat // 4),
+            nn.ELU(),
+            nn.AvgPool2d((1, 2)),
+            nn.Dropout(drop_prob),
+        )
+        n_out = n_samples // 4 // 2 // 2 // 2
+        if n_out < 1:
+            raise ValueError(f"EEGInception: {n_samples} samples is too short for pooling 4x2x2x2.")
+        self.classifier = nn.Linear(n_cat // 4 * n_out, n_classes)
+
+    def forward(self, x):
+        x = x.unsqueeze(1)
+        x = self.pool1(torch.cat([branch(x) for branch in self.inception1], dim=1))
+        x = self.pool2(torch.cat([branch(x) for branch in self.inception2], dim=1))
+        return self.classifier(self.block3(x).flatten(1))
+
+    def constrain(self):
+        """Max-norm 1 trên mỗi bộ lọc không gian (code gốc: max_norm(1.) ở DepthwiseConv2D), như EEGNet."""
+        with torch.no_grad():
+            for branch in self.inception1:
+                w = branch[4].weight
+                w.copy_(torch.renorm(w, p=2, dim=0, maxnorm=1.0))
+
+
+NETWORKS = {"eegnet": EEGNet, "shallow": ShallowConvNet, "eeginception": EEGInception}
 
 # --------------------------------------------------------------------------------------------- classifier
 
@@ -165,7 +240,7 @@ class TorchClassifier:
     Parameters
     ----------
     network : str
-        Key of `NETWORKS` ('eegnet' or 'shallow').
+        Key of `NETWORKS` ('eegnet', 'shallow' or 'eeginception').
     sfreq : float
         Sampling rate of the input (Hz); sets kernel lengths given in seconds.
     seed : int

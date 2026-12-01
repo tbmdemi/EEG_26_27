@@ -1,7 +1,7 @@
 """Validate R4/R5 CSVs and export F3; never fit models or regenerate folds.
 
 Usage: python scripts/08_aggregate_results.py
-Requires 16 tgt_std CSVs and the v2 handoff log. Verifies all supplied metric
+Requires 20 tgt_std CSVs (5 models x 2 settings x 2 windows) and the v2 handoff log. Verifies all supplied metric
 folds against current GroupKFold; checks the shared fold CSV when present.
 """
 

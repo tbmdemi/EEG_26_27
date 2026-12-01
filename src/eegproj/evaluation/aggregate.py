@@ -19,7 +19,13 @@ from .metrics import metrics_csv_path, validate_metrics_df
 from .splits import format_bids_subject, iter_cross_folds, load_valid_subjects
 from .stats import aggregate_subject_scores, load_all_metrics
 
-F3_MODELS = {"lda_tw": "classical", "xdawn_rg": "classical", "eegnet": "dl", "shallow": "dl"}
+F3_MODELS = {
+    "lda_tw": "classical",
+    "xdawn_rg": "classical",
+    "eegnet": "dl",
+    "shallow": "dl",
+    "eeginception": "dl",  # bổ sung 2026-11-27
+}
 F3_SETTINGS = ("within", "cross")
 F3_WINDOWS = ("full", "early")
 F3_TASK = "tgt_std"
@@ -201,7 +207,7 @@ def _load_handoff(root, config):
 def load_f3_inputs(root, config):
     """Audit all supplied CSVs and return F3 rows, source paths and audit evidence.
 
-    The 16 main-task CSVs and v2 log/config are required. A missing original fold
+    The 20 main-task CSVs and v2 log/config are required. A missing original fold
     CSV is acceptable only when all cross metrics agree with current GroupKFold.
     Control-task CSVs are validated but are not plotted in F3.
     """
