@@ -2,8 +2,8 @@
 
 **Người thực hiện:** Trần Đức Trung (`24022477`, [@TrungDev2431](https://github.com/TrungDev2431))  
 **Vai trò:** **R4 — Classical ML (+ Feature Extraction) & RQ2 Statistics**  
-**Ngày cập nhật:** 2026-11-20  
-**Nhánh làm việc:** `Trung` (đồng bộ trên `origin/main` tại commit `8fbbd44` sau PR #5 R3, PR #7 R5, PR #8 R1, PR #9 R2)  
+**Ngày cập nhật:** 2026-12-01  
+**Nhánh làm việc:** `Trung` (đồng bộ trên `origin/main` tại commit `945929c` sau PR #13 R3, PR #14–#15 LaTeX Tiếng Việt; bổ sung kiểm định overfitting, `bp_svm`, ACC control & ablation không gian R4)  
 **Dữ liệu & Đối chứng:** Bộ **Pipeline v2** (`preproc_v2_20261118.zip`, **35 usable subjects**, 127 kênh EEG, 250 Hz, trial đúng hành vi) + bộ kết quả **R5 Deep Learning** (`r5_dl_results_20261120_fc0cfaf.zip`, 8 file CSV của `eegnet` và `shallow`).
 
 ---
@@ -136,8 +136,81 @@ python scripts/03_stats_rq2.py --metric auc --out-csv results/rq2_wilcoxon_holm_
 
 # 4. Chạy kiểm thử đơn vị toàn nhóm & lint code R4
 python -m unittest discover -s tests -v
-python -m ruff check src/eegproj/evaluation/splits.py src/eegproj/evaluation/stats.py src/eegproj/evaluation/__init__.py src/eegproj/features src/eegproj/models/classical.py src/eegproj/models/runner.py src/eegproj/models/__init__.py scripts/02_run_classical_ml.py scripts/03_stats_rq2.py tests/test_r4_ml.py
+python -m ruff check src/eegproj/evaluation/splits.py src/eegproj/evaluation/stats.py src/eegproj/evaluation/__init__.py src/eegproj/features src/eegproj/models/classical.py src/eegproj/models/runner.py src/eegproj/models/__init__.py scripts/02_run_classical_ml.py scripts/03_stats_rq2.py scripts/10_r4_overfit_and_ablation_audit.py tests/test_r4_ml.py
+
+# 5. Chạy bộ kiểm định bổ sung về rò rỉ, overfitting, bp_svm & ablation không gian (output vào results/diagnostics/)
+python scripts/10_r4_overfit_and_ablation_audit.py
 ```
 
 - **Bàn giao cho R1 (Explainability — protocol §9.4):** Gọi `from eegproj.models import build_classical_model, extract_lda_haufe_patterns` để tính forward activation pattern `pattern_uv` kích thước `(127, 16)` (µV) của `lda_tw` đối chiếu trực tiếp với spatial filter & IG của EEGNet.
 - **Bàn giao cho R3 (Visualization — Hình F3):** Cả `32` file CSV (`24` classical + `8` dl) đều nằm trong `results/metrics/` theo đúng schema 13 cột §7; bảng tổng hợp RQ2 được tách riêng tại `results/rq2_wilcoxon_holm*.csv` nên không ảnh hưởng hàm đọc `results/metrics/*.csv`.
+
+---
+
+## 7. Kiểm định Bổ sung về Rò rỉ Thông tin, Overfitting, `bp_svm` & Kiểm soát ACC (2026-12-01)
+
+Nhằm rà soát điểm yếu phương pháp, đánh giá khả năng thêm mô hình (`bp_svm`) hoặc kiểm soát `bal_acc` / overfitting trên cùng cohort **35 usable subjects v2**, nhánh R4 bổ sung script tái lập [scripts/10_r4_overfit_and_ablation_audit.py](../scripts/10_r4_overfit_and_ablation_audit.py) (xuất kết quả vào `results/diagnostics/`).
+
+### 7.1 Kiểm định chống rò rỉ nhãn (`within-subject`, $N = 35$)
+
+- **4 phép kiểm chứng âm tính (mức ngẫu nhiên 0.50):**
+  1. **Cửa sổ tiền kích thích `[-200, 0] ms`:** `lda_tw within` trên `tgt_std` đạt median `bal_acc = 0.4984` (mean `0.4959`, AUC `0.5057`); trên cách chia 5 đoạn cả 3 lớp (`Suite C3`) cho `lda_tw_base` Test BA `0.5015` (AUC `0.5084`, `Train BA = 0.9112`) và `xdawn_rg_n2_c01` Test BA `0.5046` (AUC `0.5087`, `Train BA = 0.8605`).
+  2. **Hoán vị nhãn toàn cục trước CV (`perm_global` trên FIF đã tiền xử lý v2):** `lda_tw_base` Test BA `0.4985` (AUC `0.5021`) và `xdawn_rg_base` Test BA `0.5040` (AUC `0.5115`) ở `Suite B1`; `lda_tw_base` đạt `0.4990` (AUC `0.5026`, `Train BA = 0.9979`) trên chia 3 lớp ở `Suite C3`.
+  3. **Hoán vị `y_train` từng fold (`perm_train`):** `lda_tw_base` Test BA `0.4918` (AUC `0.4974`, `Train BA = 0.9984`); `xdawn_rg_n2_c01` Test BA `0.5057` (AUC `0.5124`, `Train BA = 0.8286`).
+  4. **Đệm biên `±20 s` quanh điểm cắt fold `equal_segments` (`lda_tw within full`):** không đệm `BA median = 0.9390` (mean `0.9162`) vs đệm `±20 s` `BA median = 0.9418` (mean `0.9149`, chênh `-0.0012`).
+- **Kết luận leakage:** ICA/nội suy toàn bản ghi và bộ lọc FIR `0.1–40 Hz` `phase='zero'` (`±16.5 s` tại `1000 Hz`) không tạo rò rỉ nhãn khai thác được; tuy nhiên `ICA` toàn bản ghi ở `within`, lọc `phase='zero'` và `epochs.resample(128)` trước `.crop()` ở DL vẫn cần ghi nhận là điểm yếu lý thuyết nếu chuyển sang BCI thời gian thực (khắc phục bằng causal minimum-phase filter, fold-wise ICA và `.crop()` trước resample).
+
+### 7.2 Đánh giá Overfitting (`Train vs Test` Gap) & Kiểm soát ACC (`tgt_std`, $N = 35$)
+
+- Các kiểm chứng baseline `Train BA = 0.9112–0.9984` trong mục 7.1 cho thấy mô hình cao chiều như `lda_tw` (`2,032` chiều ở `full`) đủ dung lượng để ghi nhớ nhiễu trên tập train, còn overfitting thực tế tập trung mạnh nhất ở **`within early`**:
+
+| Setting | Window | Mô hình / Kiểm soát | Train BA (Med) | Test BA (Med) | Gap BA (Med) | Test AUC (Med) |
+|---|---|---|---:|---:|---:|---:|
+| `within` | `early` | `lda_tw_base` *(50 ms, shrinkage auto)* | `0.9990` | `0.8487` | `+0.1487` | `0.9463` |
+| `within` | `early` | **`lda_tw_100ms_nested`** *(100 ms + inner 3-fold CV)* | `0.9702` | **`0.8671`** | **`+0.0875`** | `0.9396` |
+| `within` | `early` | `lda_tw_pca95` *(PCA 95% trong train)* | `0.9509` | `0.8332` | `+0.0979` | `0.9299` |
+| `within` | `early` | `xdawn_rg_base` *(nfilter=4, C=1.0)* | `0.9977` | `0.8731` | `+0.1188` | `0.9698` |
+| `within` | `early` | **`xdawn_rg_n2_c01`** *(nfilter=2, C=0.1)* | `0.9675` | **`0.8973`** | **`+0.0743`** | `0.9690` |
+| `within` | `early` | **`xdawn_rg_n2_nested`** *(nfilter=2 + nested CV C)* | `0.9672` | **`0.8930`** | **`+0.0745`** | **`0.9700`** |
+| `within` | `early` | `eegnet` / `shallow` *(R5 checkpoints)* | `0.9702 / 0.9413` | `0.8746 / 0.7734` | `+0.0861 / +0.1631` | `0.9447 / 0.8643` |
+| `within` | `full` | `lda_tw_base` → `lda_tw_100ms_nested` | `1.0000 → 0.9928` | `0.9390 → 0.9356` *(mean `0.9162 → 0.9227`)* | `+0.0610 → +0.0577` | `0.9839 → 0.9826` |
+| `within` | `full` | `xdawn_rg_base` → `xdawn_rg_n2_nested` | `0.9990 → 0.9919` | **`0.9488`** `→ 0.9429` | `+0.0506 → +0.0504` | **`0.9946`** `→ 0.9878` |
+| `within` | `full` | `eegnet` / `shallow` *(R5 checkpoints)* | `0.9879 / 0.9814` | `0.9412 / 0.9008` | `+0.0467 / +0.0788` | `0.9812 / 0.9643` |
+| `cross` | `full` | `lda_tw_base` → **`lda_tw_100ms_reg05`** | `0.9648 → 0.9063` | `0.8551 →` **`0.8723`** | `+0.1099 →` **`+0.0285`** | `0.9436 →` **`0.9525`** |
+| `cross` | `full` | `xdawn_rg_base` → **`xdawn_rg_causal_center`** | `0.9256 → 0.9304` | `0.8716 →` **`0.9083`** | `+0.0549 →` **`+0.0197`** | `0.9614 →` **`0.9667`** |
+| `cross` | `early` | `xdawn_rg_base` → **`xdawn_rg_causal_center`** | `0.8658 → 0.8751` | `0.8112 →` **`0.8439`** | `+0.0515 →` **`+0.0313`** | `0.9221 → 0.9213` |
+| `cross` | `full` / `early` | `eegnet` *(R5 checkpoints)* | `0.9637 / 0.8953` | `0.9236 / 0.8303` | `+0.0392 / +0.0426` | `0.9793 / 0.9193` |
+
+- **Kết luận kiểm soát ACC:** Ở `within early`, giảm bậc xDAWN (`nfilter=2`, 36 đặc trưng) kết hợp nested CV giảm gap từ `+11.88%` xuống **`+7.43–7.45%`** và nâng Test `bal_acc` từ `0.8731` lên **`0.8930–0.8973`** (cao hơn `eegnet` `0.8746`). Ở `cross-subject`, **`xdawn_rg_causal_center`** (chỉ trừ trung bình lũy tiến không nhãn của các trial test quá khứ `Z_te[:t]`) giảm gap xuống **`+1.97–3.13%`** và kéo Test `bal_acc` lên **`0.9083`** (`full`) / **`0.8439`** (`early`).
+
+### 7.3 Thử nghiệm mô hình tùy chọn `bp_svm` / `bp_rf` (Protocol §6, $N = 35$)
+
+Đánh giá đặc trưng Welch log10 PSD trên 4 băng tần (`delta [1, 4)`, `theta [4, 8)`, `alpha [8, 13)`, `beta [13, 30)` Hz; `508` chiều) với SVM và Random Forest (`tgt_std`):
+
+| Setting | Window | Mô hình (`bp_svm` / `bp_rf`) | Train BA (Med) | Test BA (Med) | Gap BA (Med) | Test AUC (Med) |
+|---|---|---|---:|---:|---:|---:|
+| `within` | `full` | `bp_svm_lin_c01` / `bp_svm_rbf_c01` / `bp_svm_rbf_c1` | `0.9975 / 0.8825 / 0.9961` | `0.8114 / 0.7960 / 0.7654` | `+0.1851 / +0.0873 / +0.2315` | `0.9269 / 0.8931 / 0.9241` |
+| `within` | `full` | `bp_rf_reg_d5` / `bp_rf_default` | `0.9942 / 1.0000` | `0.7242 / 0.5891` | `+0.2672 / +0.4109` | `0.9008 / 0.9041` |
+| `within` | `early` | `bp_svm_lin_c01` / `bp_svm_rbf_c01` / `bp_svm_rbf_c1` | `0.9956 / 0.7897 / 0.9985` | `0.6339 / 0.6106 / 0.5862` | `+0.3560 / +0.1321 / +0.4123` | `0.7286 / 0.6898 / 0.7063` |
+| `within` | `early` | `bp_rf_reg_d5` / `bp_rf_default` | `0.9918 / 1.0000` | `0.5548 / 0.5000` | `+0.4397 / +0.5000` | `0.7221 / 0.7153` |
+| `cross` | `full` | `bp_svm_nystroem_c1` / `c01` / `lin_c01` | `0.8053 / 0.7558 / 0.8309` | `0.7328 / 0.7183 / 0.7034` | `+0.0742 / +0.0381 / +0.1280` | `0.8583 / 0.8532 / 0.8376` |
+| `cross` | `full` | `bp_rf_reg_d5` / `bp_rf_default` | `0.7890 / 1.0000` | `0.7250 / 0.5190` | `+0.0663 / +0.4810` | `0.8251 / 0.8357` |
+| `cross` | `early` | `bp_svm_nystroem_c01` / `c1` / `bp_rf_reg_d5` | `0.6329 / 0.6703 / 0.7028` | `0.6031 / 0.5993 / 0.5879` | `+0.0295 / +0.0752 / +0.1097` | `0.6623 / 0.6519 / 0.6750` |
+
+Vì biến đổi PSD làm mất pha và cực tính dương/âm của sóng P300 nên hiệu năng thấp hơn `lda_tw`/`xdawn_rg` `12–26%` `bal_acc`, còn các cấu hình phi tuyến chưa điều chuẩn (`bp_svm_rbf_c1`, `bp_rf_default`) bị overfit tới `+23.15–50.00%`; do đó không đưa `bp_svm` vào bảng chính thức.
+
+### 7.4 Ablation Không gian & Kiểm soát ACC trong Chuyển Tác vụ ($N = 35$)
+
+- **Hạn chế của `early [0, 450] ms` theo dữ liệu hành vi & MRCP/CNV:** Trong 35 subjects (`2,477` targets), **`21.56%` (`534/2,477`)** đã bấm nút trước `450 ms`, và hiệu điện thế đối bên `LRP (C3 − C4, Target − Distractor)` đã lệch âm `-0.69 µV` ở `[250, 350] ms` và **`-1.53 µV`** ở `[350, 450] ms`. Cắt lùi xuống `[0, 250] ms` (`lda_tw within`) làm `bal_acc` rơi về `0.6077`.
+- **Ablation không gian + lọc `RT >= 600 ms` (`Suite B2`):**
+  - `Sensorimotor_CNV_Only` (25 kênh `C/FC/FCC/CCP`): `within tgt_std early` đạt `0.8082` (`lda_tw`) / `0.8094` (`xdawn_rg`), và `within tgt_dis full` đạt `0.7845` (`xdawn_rg`, ngang `All_127` `0.7841` và vượt `Posterior_TP9_TP10_Ref` `0.7208`), xác nhận tín hiệu chuẩn bị vận động/CNV thực sự đóng góp vào bài toán có bấm nút.
+  - Ngược lại, khi **loại bỏ hoàn toàn 92 kênh trán–trung tâm–vận động và đổi tham chiếu sang `(TP9 + TP10) / 2` (`Posterior_TP9_TP10_Ref`, 35 kênh đỉnh–chẩm)**:
+    - `within tgt_std full` (all trials): `lda_tw = 0.9194` (AUC `0.9842`), `xdawn_rg = 0.9258` (AUC `0.9834`).
+    - `within tgt_std full` (`RT >= 600 ms`): `lda_tw = 0.8853` (AUC `0.9683`), `xdawn_rg = 0.8770` (AUC `0.9741`).
+    - `within tgt_std early` (`RT >= 600 ms`): **`lda_tw = 0.8022` (AUC `0.8921`)**, **`xdawn_rg = 0.7823` (AUC `0.8938`)**.
+    - `cross tgt_std full` (all trials): `lda_tw = 0.8659` (AUC `0.9455`, vs `All_127` `0.8551`); `cross early` (`RT >= 600 ms`): `lda_tw = 0.7198` (AUC `0.8265`).
+    - `within dis_std full` (0% bấm nút): `lda_tw = 0.8788`, `xdawn_rg = 0.8593`.
+- **Đối chiếu chuyển tác vụ `dis_std -> tgt_vs_std` và chia RT bằng ngưỡng `train` fold (`Suite C3`):**
+  - Khi đo đồng thời cả `bal_acc` và `AUC` trên 5 đoạn liên tiếp (chia trên cả 3 lớp, ngưỡng RT median chỉ tính trên `train`): `dis_std -> tgt_vs_std` trên `lda_tw` `full` giữ `AUC = 0.9441` nhưng `bal_acc` giảm còn `0.8332` do lệch ngưỡng quyết định (`xdawn_rg_n2_c01` giữ `bal_acc = 0.8795`, `AUC = 0.9560`).
+  - Nhóm bấm nhanh vs chậm trong `early`: `lda_tw` đạt `0.8920` (AUC `0.9630`) vs `0.8139` (AUC `0.9396`); `xdawn_rg_n2_c01` đạt `0.9282` (AUC `0.9720`) vs `0.8689` (AUC `0.9660`).
+  - Kênh đối xứng `(L+R)/2 + mid` (`sym`, `lda_tw`) đạt `0.9403` (`full`) / `0.8685` (`early`), còn kênh lệch bên `(L−R)/2` (`lat`) cho `tgt_vs_dis` đạt `0.6583` (`AUC 0.7484`) ở `full` và `0.5635` (`AUC 0.6121`) ở `early` khi train trên `tgt_std` (so với `0.4913` / `0.4973` khi train trên `dis_std`). Do `sym` vẫn giữ CNV đường giữa (`FCz/Cz`), kết hợp với `Posterior_TP9_TP10_Ref` trên `RT >= 600 ms` là bằng chứng không gian cần thiết để tách bạch P300 khỏi chuẩn bị vận động và CNV; còn muốn triệt tiêu hoàn toàn hai thành phần này trong nghiên cứu tiếp theo cần thiết kế *silent counting* hoặc *delayed-response* với cue xuất hiện sau `1.0 s`.
