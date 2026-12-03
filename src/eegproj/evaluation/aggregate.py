@@ -109,7 +109,7 @@ def validate_f3_metrics(df, config, subjects, cross_folds, *, task_name=F3_TASK,
                 raise ValueError(f"{key}: missing or unexpected within folds")
         elif len(group) != 1 or group["fold"].iloc[0] != assignment[key[-1]]:
             raise ValueError(f"{key}: cross requires one test-subject row matching the shared fold CSV")
-    # All four models/windows must have evaluated the same test trials.
+    # Compare test-trial counts across models and windows for each subject and fold.
     if table.groupby(["setting", "subject", "fold"])["n_test"].nunique().gt(1).any():
         raise ValueError("n_test differs between models/windows on the same subject/fold")
     totals = table.groupby(_SUBJECT_KEY)["n_test"].sum().reset_index()

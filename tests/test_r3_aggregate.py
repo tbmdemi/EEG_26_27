@@ -8,6 +8,7 @@ import copy
 import hashlib
 import tempfile
 import unittest
+from itertools import product
 from pathlib import Path
 from unittest.mock import patch
 
@@ -191,6 +192,24 @@ class F3AggregationTests(unittest.TestCase):
             self.assertIn("lda_tw_within_full_tgt_std.csv", str(error.exception))
             self.assertIn("preproc_log.csv", str(error.exception))
             self.assertEqual(list(root.iterdir()), [])
+
+    def test_main_task_requires_the_five_protocol_models_in_all_conditions(self):
+        models = ("lda_tw", "xdawn_rg", "eegnet", "shallow", "eeginception")
+        expected = set(product(models, ("within", "cross"), ("full", "early"), ("tgt_std",)))
+        with tempfile.TemporaryDirectory(prefix="r3_synthetic_test_only_") as temp:
+            root = Path(temp)
+            _write_synthetic_test_only_repo(root, self.config, self.folds, self.log, self.raw)
+            loaded, _, audit = load_f3_inputs(root, self.config)
+            actual = set(loaded[["model", "setting", "window", "task"]].itertuples(index=False, name=None))
+            self.assertEqual(actual, expected)
+            self.assertEqual(audit["n_metric_files"], 20)
+
+            missing = root / self.config["paths"]["metrics"] / "eeginception_cross_early_tgt_std.csv"
+            missing.unlink()
+            with self.assertRaisesRegex(FileNotFoundError, "eeginception_cross_early_tgt_std"):
+                generate_f3(root, self.config)
+            self.assertFalse((root / self.config["paths"]["figures"]).exists())
+            self.assertFalse((root / "results/aggregation").exists())
 
     def test_loader_checks_filename_handoff_counts_and_provenance_inputs(self):
         with tempfile.TemporaryDirectory(prefix="r3_synthetic_test_only_") as temp:
