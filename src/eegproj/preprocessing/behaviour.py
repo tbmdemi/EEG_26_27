@@ -18,19 +18,24 @@ def score_trials(table, rt_min, rt_max):
 
     `table` is the events.tsv DataFrame with columns `onset` and `event_type`.
     """
+    if not {'event_type', 'onset'} <= set(table.columns):
+        raise ValueError('events.tsv needs event_type and onset columns')
+    if not np.isfinite(table['onset'].to_numpy(float)).all():
+        raise ValueError('Non-finite event onsets')
     codes = table['event_type'].astype(str)
     responses = np.sort(table.loc[codes == RESPONSE_CODE, 'onset'].to_numpy(float))
     stim = table.loc[codes.isin(STIMULUS_CODES)].sort_values('onset')
     rows = []
     for onset, code in zip(stim['onset'].to_numpy(float), codes[stim.index]):
         latency = responses - onset
-        hits = latency[(latency >= rt_min) & (latency <= rt_max)]
+        # 1e-9: phép trừ số thực làm phản hồi đúng mép (vd 12.4 - 11.0) lệch ra ngoài cửa sổ
+        hits = latency[(latency >= rt_min - 1e-9) & (latency <= rt_max + 1e-9)]
         condition = STIMULUS_CODES[code]
         responded = hits.size > 0
         rows.append({'onset_s': onset, 'condition': condition,
                      'correct': responded if condition == 'target' else not responded,
                      'rt': float(hits.min()) if responded else np.nan})
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=['onset_s', 'condition', 'correct', 'rt'])
 
 
 def summarise(trials):
@@ -54,6 +59,11 @@ def summarise(trials):
 def match_onsets(event_onsets, trial_onsets, tol=0.002):
     """Index into `trial_onsets` for each event onset (nearest, must be within `tol` seconds)."""
     trial_onsets = np.asarray(trial_onsets, float)
+    event_onsets = np.asarray(event_onsets, float)
+    if not len(event_onsets):
+        return np.array([], dtype=int)
+    if not len(trial_onsets):
+        raise ValueError('No trial onsets available')
     order = np.argsort(trial_onsets)
     sorted_onsets = trial_onsets[order]
     pos = np.clip(np.searchsorted(sorted_onsets, event_onsets), 1, len(sorted_onsets) - 1)

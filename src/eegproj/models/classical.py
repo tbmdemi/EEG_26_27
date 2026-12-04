@@ -44,7 +44,37 @@ class _RankSafeXdawnEstimator:
     def __call__(self, x: np.ndarray) -> np.ndarray:
         """Estimate `(n_channels, n_channels)` covariance in µV² from 2D EEG matrix `x` (µV)."""
         est = "scm" if x.shape[1] <= self.max_evoked_samples else self.estimator
+        if est == "lwf":
+            return _ledoit_wolf_chunked(x)
         return covariances(x[None, ...], estimator=est)[0]
+
+
+def _ledoit_wolf_chunked(x: np.ndarray, chunk: int = 200_000) -> np.ndarray:
+    """Ledoit-Wolf như sklearn `ledoit_wolf(x.T)` (pyriemann 'lwf'), nhưng cộng dồn theo khối cột.
+
+    Bản sklearn tạo thêm 2 bản sao cỡ x (trừ trung bình và bình phương); với x của cả tập train
+    cross-subject (khoảng 3 GB) thì hết RAM. Kết quả giống sklearn tới sai số làm tròn.
+    """
+    n_features, n_samples = x.shape
+    mean = x.mean(axis=1, keepdims=True)
+    xtx = np.zeros((n_features, n_features))
+    x2tx2 = np.zeros((n_features, n_features))
+    for start in range(0, n_samples, chunk):
+        xc = x[:, start : start + chunk] - mean
+        xtx += xc @ xc.T
+        xc **= 2
+        x2tx2 += xc @ xc.T
+    emp_cov = xtx / n_samples
+    mu = np.trace(emp_cov) / n_features
+    # giống sklearn ledoit_wolf_shrinkage (127 kênh < block_size nên chỉ có một khối)
+    delta_ = np.sum(xtx**2) / n_samples**2
+    beta = (x2tx2.sum() / n_samples - delta_) / (n_features * n_samples)
+    delta = (delta_ - 2.0 * mu * np.trace(emp_cov) + n_features * mu**2) / n_features
+    beta = min(beta, delta)
+    shrinkage = 0.0 if beta == 0 else beta / delta
+    shrunk = (1.0 - shrinkage) * emp_cov
+    shrunk.flat[:: n_features + 1] += shrinkage * mu
+    return shrunk
 
 
 def build_lda_tw(times: np.ndarray, config: dict) -> Pipeline:

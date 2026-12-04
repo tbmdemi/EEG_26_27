@@ -21,7 +21,6 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")  # chỉ lưu hình ra file, không mở cửa sổ
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -30,15 +29,7 @@ from eegproj.evaluation.folds import cross_subject_folds
 from eegproj.evaluation.splits import load_valid_subjects
 from eegproj.explain.dl import group_info
 from eegproj.explain.lda import lda_cross, load_features, p300_reference_map, pattern_table
-from eegproj.explain.plots import plot_lda_patterns
-
-
-def save_figure(fig, path, dpi):
-    """Lưu hình thành .png và .pdf (quy ước hình của protocol mục 10)."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    for ext in (".png", ".pdf"):
-        fig.savefig(path.with_suffix(ext), dpi=dpi)
-    plt.close(fig)
+from eegproj.explain.plots import plot_lda_patterns, save_figure
 
 
 def main():

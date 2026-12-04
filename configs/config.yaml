@@ -67,7 +67,7 @@ preprocessing:
     dpi: 150
   l_freq: 0.1
   h_freq: 40.0
-  notch: 50.0
+  notch: 50.0       # chỉ pipeline candidate R2 (scripts/r2_preprocessing.py) dùng; bản v2 đã phát hành (src/eegproj/preprocessing) không lọc notch
   resample_sfreq: 250
   reference: average
   ica:

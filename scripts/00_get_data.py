@@ -40,10 +40,10 @@ def find_root():
 def derivatives_dir(root):
     try:
         import yaml
-        cfg = yaml.safe_load((root / 'configs' / 'config.yaml').read_text(encoding='utf-8'))
-        return root / cfg['paths']['derivatives']
-    except Exception:
+    except ImportError:  # chạy trước khi cài môi trường: dùng đường dẫn mặc định
         return root / 'data' / 'derivatives' / 'preproc'
+    cfg = yaml.safe_load((root / 'configs' / 'config.yaml').read_text(encoding='utf-8'))
+    return root / cfg['paths']['derivatives']
 
 
 def sha256sum(path):
@@ -56,7 +56,7 @@ def sha256sum(path):
 
 def download(dest_zip):
     try:
-        import gdown  # noqa: F401
+        import gdown
     except ImportError:
         print('Cài gdown ...')
         subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'gdown'], check=True)

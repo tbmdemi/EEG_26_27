@@ -23,7 +23,6 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")  # chỉ lưu hình ra file, không mở cửa sổ
-import matplotlib.pyplot as plt
 import pandas as pd
 
 from eegproj.config import find_root, load_config
@@ -41,16 +40,8 @@ from eegproj.explain.dl import (
     summarise_roi,
     write_manifest,
 )
-from eegproj.explain.plots import plot_saliency, plot_spatial_patterns, task_classes
+from eegproj.explain.plots import plot_saliency, plot_spatial_patterns, save_figure, task_classes
 from eegproj.models.dl import load_checkpoint, pick_device
-
-
-def save_figure(fig, path, dpi):
-    """Lưu hình thành .png và .pdf (quy ước hình của protocol mục 10)."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    for ext in (".png", ".pdf"):
-        fig.savefig(path.with_suffix(ext), dpi=dpi, bbox_inches="tight")  # không cắt nhãn colorbar ở mép hình
-    plt.close(fig)
 
 
 def main():

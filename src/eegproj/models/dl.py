@@ -312,6 +312,7 @@ class TorchClassifier:
                 raise ValueError(f"The {name} part of the training data lacks one of the classes.")
 
         torch.manual_seed(self.seed)
+        torch.backends.cudnn.deterministic = True  # chạy lại trên GPU ra cùng số (cuDNN mặc định chọn thuật toán không tất định)
         rng = np.random.default_rng(self.seed)
         self.device_ = pick_device(self.device)
         self.mean_, self.std_ = channel_stats(X, fit_idx)
