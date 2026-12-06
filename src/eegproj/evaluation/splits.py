@@ -31,6 +31,18 @@ def epochs_path(root, config, subject) -> Path:
     return Path(root) / config["paths"]["derivatives"] / f"sub-{sub}_task-{task}_epo.fif"
 
 
+def align_eeg_channels(X_uv: np.ndarray, ch_names: list[str], ref_ch_names: list[str], subject: str = "") -> np.ndarray:
+    """Reorder `X_uv` channels by name to match `ref_ch_names` (handles sub-13/sub-42 channel order)."""
+    if ch_names == ref_ch_names:
+        return np.ascontiguousarray(X_uv)
+    if len(ch_names) != len(ref_ch_names) or set(ch_names) != set(ref_ch_names):
+        missing = sorted(set(ref_ch_names) - set(ch_names))
+        extra = sorted(set(ch_names) - set(ref_ch_names))
+        raise ValueError(f"Subject {subject} channel set mismatch (missing={missing}, extra={extra}).")
+    order = [ch_names.index(ch) for ch in ref_ch_names]
+    return np.ascontiguousarray(X_uv[:, order, :])
+
+
 def load_valid_subjects(root, config, subjects=None) -> list[str]:
     """Return configured subject IDs ('01', '02', ...) excluding any flagged in preproc_log.csv.
 

@@ -7,10 +7,8 @@ numpy
 pandas
 scipy
 matplotlib
-seaborn
 scikit-learn>=1.4
 pyyaml
-tqdm
 threadpoolctl
 
 # EEG / BIDS
@@ -26,8 +24,6 @@ pyriemann>=0.6
 
 # Deep learning + explainability
 torch>=2.2
-braindecode>=0.8
-captum>=0.7
 
 # Statistics
 pingouin>=0.5

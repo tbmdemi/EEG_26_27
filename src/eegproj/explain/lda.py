@@ -13,9 +13,8 @@ import numpy as np
 import pandas as pd
 
 from ..evaluation.metrics import compute_binary_metrics
-from ..evaluation.splits import format_bids_subject, load_task_epochs
+from ..evaluation.splits import align_eeg_channels, format_bids_subject, load_task_epochs
 from ..models.classical import build_lda_tw
-from ..models.runner import _align_eeg_channels
 from .dl import MOTOR_ROI, P300_ROI
 
 
@@ -34,7 +33,7 @@ def load_features(root, config, subjects, window, task="tgt_std", log=print):
             averager = build_lda_tw(times, config).named_steps["time_windows"].fit(X)
         elif not np.allclose(epochs.times, times):
             raise ValueError(f"sub-{s}: thời điểm mẫu khác subject đầu tiên.")
-        Z[s] = averager.transform(_align_eeg_channels(X, names, ch_names, s))
+        Z[s] = averager.transform(align_eeg_channels(X, names, ch_names, s))
         y[s] = labels
     log(f"  {window}: {len(Z)} subject, {Z[subjects[0]].shape[1]} đặc trưng ({len(ch_names)} kênh)")
     return {"Z": Z, "y": y, "ch_names": ch_names, "bin_edges": averager.bin_edges_.copy(), "times": times}

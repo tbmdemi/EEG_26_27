@@ -37,8 +37,7 @@ VALID_TASKS = {"tgt_std", "dis_std", "tgt_dis"}
 def compute_binary_metrics(
     y_true: np.ndarray,
     y_score: np.ndarray,
-    y_pred: np.ndarray | None = None,
-    threshold: float | None = None,
+    y_pred: np.ndarray,
 ) -> dict[str, float]:
     """Compute balanced accuracy, ROC-AUC, and target-class F1 (unitless scores in [0, 1]).
 
@@ -48,11 +47,8 @@ def compute_binary_metrics(
         Ground-truth binary labels (`1` = positive/target, `0` = negative/standard).
     y_score : array-like of shape (n_samples,)
         Continuous positive-class scores (predicted probabilities in `[0, 1]` or decision values).
-    y_pred : array-like of shape (n_samples,), optional
-        Predicted binary labels `{0, 1}`. If omitted, inferred from `y_score` using `threshold`.
-    threshold : float, optional
-        Decision threshold when `y_pred` is None. Defaults to `0.5` if `y_score` is within `[0, 1]`,
-        otherwise `0.0`.
+    y_pred : array-like of shape (n_samples,)
+        Predicted binary labels `{0, 1}` from the model itself (the threshold depends on the model).
 
     Returns
     -------
@@ -66,13 +62,9 @@ def compute_binary_metrics(
     if not np.isfinite(y_score_arr).all():
         raise ValueError("Non-finite values found in y_score.")
 
-    if y_pred is None:
-        if threshold is None:
-            in_prob_range = (np.min(y_score_arr) >= -1e-6) and (np.max(y_score_arr) <= 1.0 + 1e-6)
-            threshold = 0.5 if in_prob_range else 0.0
-        y_pred_arr = (y_score_arr >= threshold).astype(np.int64)
-    else:
-        y_pred_arr = np.asarray(y_pred, dtype=np.int64)
+    y_pred_arr = np.asarray(y_pred, dtype=np.int64)
+    if y_pred_arr.shape != y_true_arr.shape:
+        raise ValueError(f"Shape mismatch: y_true {y_true_arr.shape} vs y_pred {y_pred_arr.shape}.")
 
     if len(np.unique(y_true_arr)) < 2:
         warnings.warn(
