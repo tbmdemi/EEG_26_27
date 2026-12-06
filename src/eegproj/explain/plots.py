@@ -12,6 +12,14 @@ import numpy as np
 from .dl import BIN_LABELS, LATE_S, MOTOR_ROI, P300_ROI, time_bins
 
 
+def save_figure(fig, path, dpi):
+    """Lưu hình thành .png và .pdf (quy ước hình của protocol mục 10)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for ext in (".png", ".pdf"):
+        fig.savefig(path.with_suffix(ext), dpi=dpi, bbox_inches="tight")  # không cắt nhãn colorbar ở mép hình
+    plt.close(fig)
+
+
 def task_classes(config, task):
     """Tên lớp dương và lớp âm của bài toán (config classification.tasks), ví dụ ('target', 'standard')."""
     classes = config["classification"]["tasks"][task]

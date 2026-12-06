@@ -7,7 +7,7 @@ Mọi quyết định được chốt trong một protocol viết sẵn trước
 \begin{figure}[H]
 \centering
 \reportfig{F1_pipeline.pdf}
-\caption{Pipeline phân tích (F1). Nhãn R1 đến R5 là vai trò phụ trách trong nhóm (xem trang bìa).}
+\caption{Pipeline phân tích (F1). Nhãn R1 đến R5 là vai trò phụ trách trong nhóm (Mục~\ref{ch:contributions}).}
 \label{fig:pipeline}
 \end{figure}
 
@@ -17,7 +17,7 @@ Tiền xử lý dùng MNE-Python \citep{gramfort2013}. Kênh hỏng (z-score b�
 
 \subsection{Phân tích ERP}
 \label{sec:erp-methods}
-ERP tại Pz, CPz và Cz được lấy trung bình trong từng người rồi trung bình qua các người (SEM tính qua người tham gia). Đỉnh P300 của mỗi người là điện thế dương lớn nhất tại Pz trong khoảng 300 đến 600~ms.
+ERP tại Pz, CPz và Cz được lấy trung bình trong từng người và từng lớp, rồi trung bình qua các người với trọng số bằng nhau (SEM tính qua người tham gia). Theo quy tắc mô tả đã được duyệt, với mỗi người chúng tôi chọn điện thế có dấu lớn nhất tại Pz trong khoảng 300 đến 600~ms, riêng cho target và distractor, lấy mẫu đầu tiên nếu bằng nhau. Không lấy trị tuyệt đối, không làm mượt thêm và không nội suy; tần số lấy mẫu 250~Hz cho độ phân giải 4~ms. Các cực đại không dương, cực đại tại hoặc cách biên cửa sổ trong vòng 20~ms, các trường hợp bằng nhau và cực đại không qua kiểm tra cực đại cục bộ được gắn cờ. Mọi ứng viên, kể cả ứng viên có cờ, đều được giữ lại. Biên độ và latency được tóm tắt bằng trung vị [Q1, Q3] qua 35 người cho mỗi lớp, tứ phân vị nội suy tuyến tính. CPz và Cz chỉ là kênh bổ sung và không gộp với Pz. Các phép đo ứng viên này không khẳng định mọi cực đại đều là thành phần P300.
 
 \subsection{Tác vụ và cửa sổ thời gian}
 \label{sec:tasks}
@@ -26,7 +26,7 @@ Tác vụ chính là phân biệt target với standard (\code{tgt_std}). Hai t�
 \subsection{Mô hình}
 \label{sec:classical}
 \label{sec:dl}
-Bảng~\ref{tab:models} tóm tắt bốn mô hình. Mô hình cổ điển dùng scikit-learn \citep{pedregosa2011} và pyRiemann. Mạng sâu được viết bằng PyTorch \citep{paszke2019} theo đúng kiến trúc gốc; đầu vào là epoch đã hạ xuống 128~Hz và chuẩn hoá z-score theo kênh bằng thống kê của tập huấn luyện, huấn luyện bằng Adam (learning rate $10^{-3}$, batch 64), cross-entropy có trọng số lớp và early stopping trên tập validation tách từ dữ liệu huấn luyện (patience 20, tối đa 200 epoch). Không tinh chỉnh siêu tham số.
+Bảng~\ref{tab:models} tóm tắt bốn mô hình định trước và EEG-Inception, mô hình được thêm sau khi đã có kết quả chính. Mô hình cổ điển dùng scikit-learn \citep{pedregosa2011} và pyRiemann. Mạng sâu được viết bằng PyTorch \citep{paszke2019} theo đúng kiến trúc gốc; đầu vào là epoch đã hạ xuống 128~Hz và chuẩn hoá z-score theo kênh bằng thống kê của tập huấn luyện, huấn luyện bằng Adam (learning rate $10^{-3}$, batch 64), cross-entropy có trọng số lớp và early stopping trên tập validation tách từ dữ liệu huấn luyện (patience 20, tối đa 200 epoch). Không tinh chỉnh siêu tham số.
 
 \begin{table}[H]
 \centering
@@ -41,14 +41,19 @@ Bảng~\ref{tab:models} tóm tắt bốn mô hình. Mô hình cổ điển dùng
 \code{xdawn_rg} & 4 bộ lọc xDAWN mỗi lớp, ma trận hiệp phương sai, không gian tiếp tuyến Riemann (136 đặc trưng) & Hồi quy logistic, trọng số lớp cân bằng \\
 \code{eegnet} & EEGNet-8,2 \citep{lawhern2018}, 3\,258 tham số & Softmax, huấn luyện đầu cuối (end to end) \\
 \code{shallow} & ShallowConvNet \citep{schirrmeister2017}, 204\,402 tham số & Softmax, huấn luyện đầu cuối (end to end) \\
+\code{eeginception} & EEG-Inception \citep{santamaria2020}, 20\,626 tham số; thêm sau, chỉ để bổ sung & Softmax, huấn luyện đầu cuối (end to end) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Đánh giá}
 \label{sec:evaluation}
-Trong từng người, mỗi bản ghi được chia theo thứ tự thời gian thành năm đoạn bằng nhau (cross-validation khối 5 fold, không xáo trộn). Giữa người, 35 người được chia thành năm fold cố định (GroupKFold), dùng chung cho mọi mô hình. Chỉ số đánh giá là độ chính xác cân bằng và AUC (mức ngẫu nhiên 0.5), cùng F1 của lớp target làm chỉ số phụ. Đơn vị thống kê là người tham gia (trong từng người: trung bình qua các fold). Với RQ2, mô hình cổ điển tốt nhất và mô hình DL tốt nhất (trung vị độ chính xác cân bằng cao nhất ở cửa sổ \code{full}) được so sánh bằng kiểm định Wilcoxon dấu-hạng hai phía, hiệu chỉnh Holm \citep{holm1979} qua bốn tổ hợp thiết lập và cửa sổ, với hệ số tương quan rank-biserial $r$ làm cỡ hiệu ứng \citep{vallat2018}.
+Trong từng người, mỗi bản ghi được chia theo thứ tự thời gian thành năm đoạn bằng nhau (cross-validation khối 5 fold, không xáo trộn). Giữa người, 35 người được chia thành năm fold cố định (GroupKFold), dùng chung cho mọi mô hình. Chỉ số đánh giá là độ chính xác cân bằng và AUC (mức ngẫu nhiên 0.5), cùng F1 của lớp target làm chỉ số phụ. Đơn vị thống kê là người tham gia (trong từng người: trung bình qua các fold). Với RQ2, mô hình cổ điển tốt nhất và mô hình DL tốt nhất trong bốn mô hình định trước (trung vị độ chính xác cân bằng cao nhất ở cửa sổ \code{full}) được so sánh bằng kiểm định Wilcoxon dấu-hạng hai phía, hiệu chỉnh Holm \citep{holm1979} qua bốn tổ hợp thiết lập và cửa sổ, với hệ số tương quan rank-biserial $r$ làm cỡ hiệu ứng \citep{vallat2018}. Vì EEG-Inception được thêm sau phép so sánh này, nó không được xét khi chọn mô hình DL tốt nhất; cùng kiểm định đó với EEG-Inception thay cho EEGNet được báo như một phân tích độ nhạy.
 
 \subsection{Giải thích mô hình}
 \label{sec:explain-methods}
 Chúng tôi giải thích EEGNet, mô hình DL tốt nhất, đúng như khi được đánh giá (mỗi người được giải thích bằng các mô hình có người đó trong tập kiểm tra). 16 bộ lọc không gian của EEGNet được chuyển thành activation pattern \citep{haufe2014} và so với bản đồ ERP target trừ standard (250 đến 600~ms) bằng tương quan không gian; độ quan trọng của một bộ lọc là mức giảm AUC kiểm tra khi bỏ bộ lọc đó. Integrated Gradients \citep{sundararajan2017} (64 bước, baseline là trung bình tập huấn luyện) phân bổ hiệu logit của mỗi target được phân loại đúng cho từng kênh và thời điểm. Để tách P300 khỏi phản hồi tay phải, chúng tôi so sánh vùng P300 ở đỉnh đầu (Pz, CPz, POz, CP1, CP2, P1, P2) với vùng vận động trung tâm trái (C3, C1, C5, FC3, CP3) trong bốn bin thời gian; độ tập trung (enrichment) của một vùng là tỉ lệ attribution tuyệt đối của vùng chia cho tỉ lệ số kênh của vùng (1 = một kênh trung bình). EEGNet cũng được huấn luyện và giải thích trên hai tác vụ đối chứng với cùng code và fold. Làm tham chiếu tuyến tính, chúng tôi tính activation pattern của \code{lda_tw}.
+
+\subsection{Kiểm tra rò rỉ dữ liệu và nhiễu vận động}
+\label{sec:control-methods}
+Chuẩn bị vận động bắt đầu vài trăm mili giây trước khi nhấn phím, nên cửa sổ \code{early} làm giảm nhưng không loại bỏ được nó. Vì vậy chúng tôi thêm bốn kiểm tra không phụ thuộc vào cửa sổ, đều dùng \code{lda_tw} trong từng người. Ở đây năm đoạn liên tiếp được chia trên trial của cả ba lớp, để mọi lớp được chấm trên cùng một đoạn kiểm tra. (1) Rò rỉ: mô hình được huấn luyện trên baseline trước kích thích ($-200$ đến 0~ms), vốn không chứa thông tin về kích thích, và trên cửa sổ \code{full} với nhãn huấn luyện bị xáo trộn; cả hai phải cho AUC 0.5. (2) Chuyển tác vụ: mô hình huấn luyện trên distractor với standard, trong đó không lớp nào có phản hồi, được kiểm tra trên target với standard; nó chỉ có thể làm được nhờ hoạt động chung của các kích thích hiếm. (3) Thời gian phản ứng: target được chia tại trung vị RT của từng người, vì một cửa sổ cố định chứa nhiều chuẩn bị vận động hơn khi phản hồi nhanh. (4) Lệch bên: nhấn phím tay phải tạo ra chuẩn bị vận động lệch về bán cầu trái, còn P3b đối xứng quanh đường giữa. Chúng tôi lấy trung bình mỗi kênh bên trái với kênh đối xứng bên phải (bỏ hoạt động lệch bên) hoặc lấy một nửa hiệu của chúng (chỉ giữ hoạt động lệch bên). Mỗi kiểm tra được tóm tắt bằng trung vị AUC qua 35 người.

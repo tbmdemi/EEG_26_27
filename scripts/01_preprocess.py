@@ -16,10 +16,10 @@ for _var in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
     os.environ.setdefault(_var, '4')
 os.environ.setdefault('MPLBACKEND', 'Agg')
 
-from pathlib import Path  # noqa: E402
+from pathlib import Path
 
-from eegproj.config import find_root, included_subjects, load_config  # noqa: E402
-from eegproj.preprocessing import (  # noqa: E402
+from eegproj.config import find_root, included_subjects, load_config
+from eegproj.preprocessing import (
     download_subject,
     ensure_utf8_tsv,
     has_recording,

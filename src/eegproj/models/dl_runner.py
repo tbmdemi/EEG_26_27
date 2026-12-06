@@ -26,7 +26,13 @@ import torch
 
 from ..evaluation.folds import cross_subject_folds, within_cv_metadata
 from ..evaluation.metrics import compute_binary_metrics, make_metric_row, metrics_csv_path, save_metrics_csv
-from ..evaluation.splits import epochs_path, format_bids_subject, iter_within_folds, load_valid_subjects
+from ..evaluation.splits import (
+    align_eeg_channels,
+    epochs_path,
+    format_bids_subject,
+    iter_within_folds,
+    load_valid_subjects,
+)
 from .dl import NETWORKS, make_dl, pick_device
 
 # ------------------------------------------------------------------------------------------------- data
@@ -94,12 +100,7 @@ def align_channels(subject_data, ch_ref):
     subjects by array position would then mix electrodes, so channels are matched by name. Raises if the
     channel sets differ.
     """
-    names = subject_data["ch_names"]
-    if set(names) != set(ch_ref) or len(names) != len(ch_ref):
-        missing, extra = sorted(set(ch_ref) - set(names)), sorted(set(names) - set(ch_ref))
-        raise ValueError(f"Channel set differs from the reference (missing {missing}, extra {extra}).")
-    order = [names.index(c) for c in ch_ref]
-    subject_data["X"] = np.ascontiguousarray(subject_data["X"][:, order, :])
+    subject_data["X"] = align_eeg_channels(subject_data["X"], subject_data["ch_names"], list(ch_ref))
     subject_data["ch_names"] = list(ch_ref)
     return subject_data
 
@@ -227,7 +228,7 @@ def run_dl_grid(
     allow_fewer_splits=False,
     log=print,
 ):
-    """Train and evaluate `model` ('eegnet' or 'shallow') for every (task, setting, window).
+    """Train and evaluate `model` (a key of `NETWORKS`) for every (task, setting, window).
 
     One CSV per combination (protocol §7). Data of a task are loaded once for all windows / settings.
     `subjects`: optional subset for quick checks; its outputs go to results/dev/ and the fold file is not used.

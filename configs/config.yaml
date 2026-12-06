@@ -67,7 +67,7 @@ preprocessing:
     dpi: 150
   l_freq: 0.1
   h_freq: 40.0
-  notch: 50.0
+  notch: 50.0       # chỉ pipeline candidate R2 (scripts/r2_preprocessing.py) dùng; bản v2 đã phát hành (src/eegproj/preprocessing) không lọc notch
   resample_sfreq: 250
   reference: average
   ica:
@@ -141,6 +141,9 @@ evaluation:
     test: wilcoxon
     unit: subject        # one value per subject (within: mean over folds; cross: test-subject score)
     correction: holm
+    # Ứng viên chọn classical-best và DL-best cho RQ2 (đăng ký trước). eeginception thêm sau khi có
+    # kết quả nên chỉ báo như phân tích độ nhạy: scripts/03_stats_rq2.py --models lda_tw xdawn_rg eeginception
+    rq2_models: [lda_tw, xdawn_rg, eegnet, shallow]
 
 models:
   classical:
@@ -166,3 +169,5 @@ models:
     eegnet: {F1: 8, D: 2, kernel_length_s: 0.5, separable_kernel: 16, pool1: 4, pool2: 8, drop_prob: 0.25}
     # ShallowFBCSPNet (Schirrmeister et al. 2017): 25/75/15 samples at 250 Hz = 0.1/0.3/0.06 s
     shallow: {n_filters: 40, filter_time_s: 0.1, pool_time_s: 0.3, pool_stride_s: 0.06, drop_prob: 0.5}
+    # EEG-Inception (Santamaria-Vazquez et al. 2020), giá trị mặc định trong code Keras gốc của tác giả
+    eeginception: {n_filters: 8, scales_s: [0.5, 0.25, 0.125], depth_multiplier: 2, drop_prob: 0.25}

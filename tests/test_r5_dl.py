@@ -110,6 +110,16 @@ class TestNetworks(unittest.TestCase):
                     out = net(torch.zeros(3, 127, n_samples))
                 self.assertEqual(tuple(out.shape), (3, 2), f"{name} {n_samples}")
 
+    def test_eeginception_matches_paper(self):
+        """8 kênh, 128 mẫu ở 128 Hz: 14926 tham số như Santamaria-Vazquez et al. 2020; constrain giữ max-norm 1."""
+        config = load_config(REPO)
+        net = NETWORKS["eeginception"](8, 128, 128.0, **config["models"]["dl"]["eeginception"])
+        self.assertEqual(sum(p.numel() for p in net.parameters()), 14926)
+        with torch.no_grad():
+            net.inception1[0][4].weight.mul_(100)
+        net.constrain()
+        self.assertLessEqual(net.inception1[0][4].weight.flatten(1).norm(dim=1).max().item(), 1.0 + 1e-5)
+
     def test_eegnet_maxnorm(self):
         net = NETWORKS["eegnet"](8, 103, 128.0)
         with torch.no_grad():

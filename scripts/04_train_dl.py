@@ -1,6 +1,6 @@
-"""R5 — Deep learning (EEGNet, ShallowConvNet) on the shared CV splits; one protocol §7 CSV per combination.
+"""R5 — Deep learning (EEGNet, ShallowConvNet, EEG-Inception) on the shared CV splits; one protocol §7 CSV per combination.
 
-    python scripts/04_train_dl.py                              # eegnet + shallow, within + cross, full + early, tgt_std
+    python scripts/04_train_dl.py                              # every network, within + cross, full + early, tgt_std
     python scripts/04_train_dl.py --models eegnet --settings cross --windows full
     python scripts/04_train_dl.py --tasks dis_std tgt_dis      # control tasks (only if time allows, protocol §6)
     python scripts/04_train_dl.py --subjects 01 03 04 --settings within   # quick check -> results/dev/

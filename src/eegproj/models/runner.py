@@ -17,6 +17,7 @@ from ..evaluation.metrics import (
     validate_metrics_df,
 )
 from ..evaluation.splits import (
+    align_eeg_channels,
     iter_within_folds,
     load_task_epochs,
     load_valid_subjects,
@@ -66,18 +67,6 @@ def _evaluate_within(
     return rows
 
 
-def _align_eeg_channels(X_uv: np.ndarray, ch_names: list[str], ref_ch_names: list[str], subject: str) -> np.ndarray:
-    """Reorder `X_uv` channels by name to match `ref_ch_names` (handles sub-13/sub-42 channel order)."""
-    if ch_names == ref_ch_names:
-        return np.ascontiguousarray(X_uv)
-    if len(ch_names) != len(ref_ch_names) or set(ch_names) != set(ref_ch_names):
-        missing = sorted(set(ref_ch_names) - set(ch_names))
-        extra = sorted(set(ch_names) - set(ref_ch_names))
-        raise ValueError(f"Subject {subject} channel set mismatch (missing={missing}, extra={extra}).")
-    order = [ch_names.index(ch) for ch in ref_ch_names]
-    return np.ascontiguousarray(X_uv[:, order, :])
-
-
 def _evaluate_cross(
     root: Path,
     config: dict,
@@ -97,16 +86,17 @@ def _evaluate_cross(
         epochs, y = load_task_epochs(root, config, sub, task_name, window_name)
         eeg_picks = mne.pick_types(epochs.info, eeg=True)
         ch_names = [epochs.ch_names[i] for i in eeg_picks]
-        X_uv = epochs.get_data(picks="eeg") * 1e6
+        epochs_times = epochs.times.copy()
+        # Giữ đơn vị V ở float32 để đủ RAM cho 35 subject: FIF lưu float32 nên không mất gì;
+        # đổi sang uV ở float64 ngay trước khi fit/predict, nên số liệu giống hệt cách cũ.
+        X_v = epochs.get_data(picks="eeg").astype(np.float32)
+        del epochs
         if ref_times is None:
-            ref_times = epochs.times.copy()
+            ref_times = epochs_times
             ref_ch_names = ch_names
-            X_uv = np.ascontiguousarray(X_uv)
-        else:
-            if not np.allclose(epochs.times, ref_times):
-                raise ValueError(f"Subject {sub} time grid mismatch in cross-subject evaluation.")
-            X_uv = _align_eeg_channels(X_uv, ch_names, ref_ch_names, sub)
-        subject_data[sub] = (X_uv, y)
+        elif not np.allclose(epochs_times, ref_times):
+            raise ValueError(f"Subject {sub} time grid mismatch in cross-subject evaluation.")
+        subject_data[sub] = (align_eeg_channels(X_v, ch_names, ref_ch_names, sub), y)
 
     rows = []
     folds = cross_subject_folds(
@@ -117,13 +107,14 @@ def _evaluate_cross(
         use_file=use_folds_file,
     )
     for fold_idx, train_subs, test_subs in folds:
-        X_train = np.concatenate([subject_data[s][0] for s in train_subs], axis=0)
+        X_train = np.concatenate([subject_data[s][0] for s in train_subs], axis=0, dtype=np.float64)
+        X_train *= 1e6
         y_train = np.concatenate([subject_data[s][1] for s in train_subs], axis=0)
         pipe = build_classical_model(model_name, config, ref_times)
         pipe.fit(X_train, y_train)
         n_train = len(y_train)
         for test_sub in test_subs:
-            X_test, y_test = subject_data[test_sub]
+            X_test, y_test = subject_data[test_sub][0].astype(np.float64) * 1e6, subject_data[test_sub][1]
             y_score = pipe.predict_proba(X_test)[:, 1]
             y_pred = pipe.predict(X_test)
             metrics = compute_binary_metrics(y_test, y_score, y_pred)

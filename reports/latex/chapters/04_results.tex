@@ -10,7 +10,7 @@ Of the 22,751 correct trials of the final cohort, 90.5\% survived artefact rejec
 \begin{figure}[H]
 \centering
 \reportfig[width=0.9\linewidth]{F2_erp_topomap.pdf}
-\caption{ERPs (F2, v2 draft). Top: equal-weight grand average at Pz over 35 participants; shading: SEM across participants. Bottom: mean scalp potentials per class and for target minus standard over the requested 250--600~ms interval (recorded samples: 252--600~ms). Channels were aligned by name before averaging across participants; the group maps use mean electrode positions in head coordinates. Final figure approval remains pending. The original graphic retains a historical QC-pending annotation that predates the completed R2 summary review.}
+\caption{ERPs (F2). Top: equal-weight grand average at Pz over 35 participants; shading: SEM across participants; grey band: the interval of the scalp maps. Bottom: mean scalp potentials per class and for target minus standard over 250--600~ms (recorded samples: 252--600~ms). Channels were aligned by name before averaging across participants; the group maps use mean electrode positions in head coordinates.}
 \label{fig:erp}
 \end{figure}
 
@@ -35,12 +35,12 @@ Distractor & 7.91 [7.02, 9.27] & 504 [440, 540] & 1 \\
 
 \subsection{Classification performance (RQ1)}
 \label{sec:res-rq1}
-All 16 model, setting and window combinations had a group median balanced accuracy above chance (0.5; Table~\ref{tab:rq1}, Figure~\ref{fig:rq1}). In the \code{full} window, \code{xdawn_rg} had the highest within-participant median (0.949, AUC 0.995), followed by EEGNet (0.941) and \code{lda_tw} (0.939); across participants, EEGNet led (0.924, AUC 0.979). For every fixed model, the group median was lower with \code{early} than with \code{full}. For the full-window leaders, it decreased to 0.873 within participants (\code{xdawn_rg}) and 0.830 across participants (EEGNet). EEGNet had the highest \code{early}-window median in both settings (0.875 and 0.830, respectively). Participant variability was substantial, especially for \code{shallow} within participants in \code{early} (IQR 0.587 to 0.875); some within-participant \code{early} scores fell below chance. These comparisons are descriptive.
+All 20 model, setting and window combinations had a group median balanced accuracy above chance (0.5; Table~\ref{tab:rq1}, Figure~\ref{fig:rq1}). Among the four pre-specified models, in the \code{full} window \code{xdawn_rg} had the highest within-participant median (0.949, AUC 0.995), followed by EEGNet (0.941) and \code{lda_tw} (0.939); across participants, EEGNet led (0.924, AUC 0.979). For every fixed model, the group median was lower with \code{early} than with \code{full}. For the full-window leaders, it decreased to 0.873 within participants (\code{xdawn_rg}) and 0.830 across participants (EEGNet). Of these four, EEGNet had the highest \code{early}-window median in both settings (0.875 and 0.830, respectively). Participant variability was substantial, especially for \code{shallow} within participants in \code{early} (IQR 0.587 to 0.875); some within-participant \code{early} scores fell below chance. EEG-Inception, added after these results were known, had the highest median in three of the four conditions (0.877 within participants in \code{early}; 0.929 and 0.845 across participants) and matched \code{xdawn_rg} within participants in \code{full} (0.948 vs 0.949). Its paired advantage over EEGNet was small (median $+0.007$ to $+0.011$, better for 20 to 23 of 35 participants) and not significant after Holm correction over the four conditions (smallest $p$ = 0.076). These comparisons are descriptive.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Classification of target vs standard, N = 35 participants. Balanced accuracy and AUC: median [IQR]; F1 of the target class: mean (SD). Bold: best per setting and window in each column.}
+\caption{Classification of target vs standard, N = 35 participants. Balanced accuracy and AUC: median [IQR]; F1 of the target class: mean (SD). Bold: best per setting and window in each column. $^{\dagger}$Added after the main analysis; not a candidate for the RQ2 comparison.}
 \label{tab:rq1}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lllccc}
@@ -51,21 +51,25 @@ All 16 model, setting and window combinations had a group median balanced accura
 \code{xdawn_rg} & within & full & \textbf{0.949 [0.893, 0.966]} & \textbf{0.995 [0.981, 0.998]} & \textbf{0.862 (0.156)} \\
 \code{eegnet} & within & full & 0.941 [0.898, 0.965] & 0.981 [0.965, 0.993] & 0.795 (0.147) \\
 \code{shallow} & within & full & 0.901 [0.824, 0.933] & 0.964 [0.915, 0.984] & 0.717 (0.178) \\
+\code{eeginception}$^{\dagger}$ & within & full & 0.948 [0.908, 0.970] & 0.990 [0.973, 0.996] & 0.821 (0.136) \\
 \midrule
 \code{lda_tw} & within & early & 0.849 [0.808, 0.930] & 0.946 [0.915, 0.984] & 0.723 (0.170) \\
 \code{xdawn_rg} & within & early & 0.873 [0.809, 0.927] & \textbf{0.970 [0.920, 0.991]} & \textbf{0.747 (0.192)} \\
-\code{eegnet} & within & early & \textbf{0.875 [0.777, 0.923]} & 0.945 [0.865, 0.980] & 0.662 (0.166) \\
+\code{eegnet} & within & early & 0.875 [0.777, 0.923] & 0.945 [0.865, 0.980] & 0.662 (0.166) \\
 \code{shallow} & within & early & 0.773 [0.587, 0.875] & 0.864 [0.648, 0.954] & 0.525 (0.231) \\
+\code{eeginception}$^{\dagger}$ & within & early & \textbf{0.877 [0.820, 0.937]} & 0.957 [0.903, 0.982] & 0.699 (0.179) \\
 \midrule
 \code{lda_tw} & cross & full & 0.855 [0.817, 0.913] & 0.944 [0.929, 0.975] & 0.694 (0.106) \\
 \code{xdawn_rg} & cross & full & 0.872 [0.848, 0.931] & 0.961 [0.944, 0.981] & 0.697 (0.136) \\
-\code{eegnet} & cross & full & \textbf{0.924 [0.866, 0.948]} & \textbf{0.979 [0.960, 0.991]} & 0.745 (0.126) \\
-\code{shallow} & cross & full & 0.905 [0.871, 0.942] & 0.978 [0.963, 0.991] & \textbf{0.749 (0.139)} \\
+\code{eegnet} & cross & full & 0.924 [0.866, 0.948] & 0.979 [0.960, 0.991] & 0.745 (0.126) \\
+\code{shallow} & cross & full & 0.905 [0.871, 0.942] & 0.978 [0.963, 0.991] & 0.749 (0.139) \\
+\code{eeginception}$^{\dagger}$ & cross & full & \textbf{0.929 [0.873, 0.961]} & \textbf{0.986 [0.968, 0.995]} & \textbf{0.780 (0.133)} \\
 \midrule
 \code{lda_tw} & cross & early & 0.796 [0.750, 0.848] & 0.891 [0.855, 0.938] & 0.551 (0.121) \\
-\code{xdawn_rg} & cross & early & 0.813 [0.749, 0.868] & \textbf{0.922 [0.883, 0.961]} & 0.547 (0.133) \\
-\code{eegnet} & cross & early & \textbf{0.830 [0.780, 0.876]} & 0.919 [0.859, 0.966] & \textbf{0.594 (0.138)} \\
+\code{xdawn_rg} & cross & early & 0.813 [0.749, 0.868] & 0.922 [0.883, 0.961] & 0.547 (0.133) \\
+\code{eegnet} & cross & early & 0.830 [0.780, 0.876] & 0.919 [0.859, 0.966] & 0.594 (0.138) \\
 \code{shallow} & cross & early & 0.792 [0.715, 0.865] & 0.899 [0.808, 0.953] & 0.543 (0.146) \\
+\code{eeginception}$^{\dagger}$ & cross & early & \textbf{0.845 [0.797, 0.902]} & \textbf{0.936 [0.895, 0.975]} & \textbf{0.632 (0.125)} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -73,7 +77,7 @@ All 16 model, setting and window combinations had a group median balanced accura
 \begin{figure}[H]
 \centering
 \reportfig{F3_balanced_accuracy.pdf}
-% F3 verified from 16 tgt_std CSVs (1,680 rows); audit includes all 32 result CSVs.
+% F3 verified from 20 tgt_std CSVs (2,100 rows); audit includes all 44 result CSVs.
 % Cross-fold labels agree across metrics and with current GroupKFold. No original fold manifest was available.
 \caption{Balanced accuracy for target versus standard (F3; N = 35 participants in every condition). Rows: within- and cross-participant evaluation; columns: \code{full} (0--800~ms) and \code{early} (0--450~ms). Each dot is one participant: the arithmetic mean of five blocked-CV test-fold scores for within, or one held-out participant score for cross. Boxes span Q1 to Q3 with a median line; whiskers reach the most extreme observations within 1.5 IQR. All participants, including outliers, are shown as dots. Dashed line: chance (0.5). Blue boxes: classical models; tan boxes: deep networks.}
 \label{fig:rq1}
@@ -82,6 +86,8 @@ All 16 model, setting and window combinations had a group median balanced accura
 \subsection{Classical versus deep learning (RQ2)}
 \label{sec:res-rq2}
 The best classical model was \code{xdawn_rg} and the best DL model EEGNet in both settings. Within participants they did not differ in balanced accuracy (Holm-corrected $p$ = 0.74), but \code{xdawn_rg} had a higher AUC ($p = 1.0 \times 10^{-5}$). Across participants, EEGNet was better in the \code{full} window on both metrics (balanced accuracy $+0.020$, $p = 1.7 \times 10^{-4}$, $r = 0.75$, better for 28 of 35 participants; AUC $p = 2.4 \times 10^{-5}$); in the \code{early} window the difference was not significant (Table~\ref{tab:rq2}, Figure~\ref{fig:rq2}). EEGNet was also clearly better than ShallowConvNet within participants (better for 34 of 35, $p < 10^{-7}$).
+
+\textbf{Sensitivity analysis.} With EEG-Inception in place of EEGNet, the within-participant result was unchanged: no difference from \code{xdawn_rg} in balanced accuracy (Holm-corrected $p$ = 0.52 and 0.79), and a higher AUC for \code{xdawn_rg} ($p$ = 0.013 in both windows). Across participants, EEG-Inception was better than \code{xdawn_rg} in both windows: $+0.034$ in \code{full} ($p = 6.7 \times 10^{-4}$, $r = 0.68$, better for 26 of 35) and $+0.025$ in \code{early} ($p = 2.0 \times 10^{-4}$, $r = 0.74$, better for 29 of 35), where EEGNet had not reached significance. Because EEG-Inception was added after the main results, this only supports, and does not replace, the pre-specified comparison.
 
 \begin{table}[H]
 \centering
@@ -117,7 +123,7 @@ AUC & cross & early & 0.922 & 0.919 & $+0.006$ & 245 & 0.259 & 0.259 & $+0.22$ \
 \label{sec:res-rq3}
 \textbf{Spatial patterns.} In the cross-subject \code{full} models, the most important spatial filter of every fold had a centro-parietal pattern that resembled the P300 map ($|r|$ = 0.61 to 0.91; Figure~\ref{fig:rq3-patterns}). Removing any single filter cost at most 0.018 AUC, so the information is spread over several redundant, mostly P300-like filters.
 
-\textbf{Attributions over time.} Attribution rose from about 250~ms and peaked at 495~ms, before the median response (Figure~\ref{fig:rq3-ig}). After 450~ms the P300 region was more enriched than the motor region (1.20 vs 1.05, $p$ = 0.002), and after most responses (600 to 800~ms) the motor region received no more than an average channel (0.99). The classical LDA showed the same picture: its activation pattern matched the P300 map after 450~ms (spatial correlation 0.99) and was small at C3 (0.14~µV vs 0.55~µV at Pz).
+\textbf{Attributions over time.} Attribution rose from about 250~ms and peaked at 495~ms, before the median response (Figure~\ref{fig:rq3-ig}). After 450~ms the P300 region was more enriched than the motor region (1.20 vs 1.05, $p$ = 0.002), and after most responses (600 to 800~ms) the motor region received no more than an average channel (0.99). The classical LDA showed the same picture: its activation pattern matched the P300 map after 450~ms (spatial correlation 0.99) and was small at C3 (0.14~µV vs 0.55~µV at Pz; Figure~\ref{fig:rq3-lda}).
 
 \textbf{Control tasks.} Distractors, which need no response, were decoded from standards almost as well as targets (EEGNet median 0.84 to 0.87 in the \code{full} window), while target vs distractor was hardest (0.68 to 0.72) and lost most in the \code{early} window. Without a response (\code{dis_std}) the motor region received the attribution of an average channel after 250~ms (Table~\ref{tab:rq3-enrichment}). With a response it rose above this baseline between 250 and 600~ms, and in \code{tgt_dis} it became the most attributed region (peak 456~ms, before the median response).
 
@@ -137,7 +143,32 @@ AUC & cross & early & 0.922 & 0.919 & $+0.006$ & 245 & 0.259 & 0.259 & $+0.22$ \
 \end{tabular}
 \end{table}
 
-\textbf{Answer to RQ3.} The features learned by EEGNet are interpretable: its decisions rest mainly on the centro-parietal P3b, which the classical LDA also uses. A smaller part comes from left central activity that starts before the button press, most likely motor preparation, and part of it falls inside the \code{early} window.
+\textbf{Leakage and motor-confound checks.} Table~\ref{tab:rq3-control} summarises the checks of Section~\ref{sec:control-methods}. Trained on the prestimulus baseline or with permuted labels, \code{lda_tw} stayed at chance (median AUC 0.508 and 0.492), so the cross-validation does not leak class information. A model trained on distractors versus standards, which never saw a response, detected targets almost as well as a model trained on targets (\code{full}: AUC 0.944 vs 0.984; \code{early}: 0.912 vs 0.949; median paired difference 0.028 and 0.025, lower for 33 of 35 participants). The same model did not separate targets from distractors (0.450 and 0.496), so it relies on activity that the two rare classes share. Averaging each left channel with its right mirror, which removes lateralised activity, left the AUC almost unchanged (0.979 and 0.949). Lateralised channels alone, however, separated targets from distractors when the model was trained on targets (0.748) but not when it was trained on distractors (0.497). In the \code{early} window, targets with fast responses were detected better than those with slow responses (0.964 vs 0.939, better for 31 of 35 participants, Wilcoxon $p < 10^{-6}$); in the \code{full} window the difference was small (0.991 vs 0.984).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Leakage and motor-confound checks (\code{lda_tw}, within participants, median AUC over 35 participants; chance 0.5). Train: class pair the model was fitted on; Test: class pair that was scored. tgt: target, std: standard, dis: distractor.}
+\label{tab:rq3-control}
+\begin{tabular}{lllcc}
+\toprule
+\textbf{Check} & \textbf{Train} & \textbf{Test} & \textbf{full} & \textbf{early} \\
+\midrule
+Reference & tgt vs std & tgt vs std & 0.984 & 0.949 \\
+Leakage: prestimulus baseline & tgt vs std & tgt vs std & \multicolumn{2}{c}{0.508 ($-200$ to 0~ms)} \\
+Leakage: permuted labels & tgt vs std & tgt vs std & 0.492 & -- \\
+Task transfer & dis vs std & tgt vs std & 0.944 & 0.912 \\
+Task transfer & dis vs std & tgt vs dis & 0.450 & 0.496 \\
+Response time & tgt vs std & fast tgt vs std & 0.991 & 0.964 \\
+Response time & tgt vs std & slow tgt vs std & 0.984 & 0.939 \\
+Symmetric channels & tgt vs std & tgt vs std & 0.979 & 0.949 \\
+Lateralised channels & tgt vs std & tgt vs dis & 0.748 & 0.612 \\
+Lateralised channels & dis vs std & tgt vs dis & 0.497 & 0.509 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Answer to RQ3.} The features learned by EEGNet are interpretable: its decisions rest mainly on the centro-parietal P3b, which the classical LDA also uses. A smaller part comes from left central activity that starts before the button press, most likely motor preparation, and part of it falls inside the \code{early} window. A decoder that never saw a response lost only about 0.03 AUC, which bounds this contribution.
 
 \begin{figure}[H]
 \centering
@@ -151,4 +182,11 @@ AUC & cross & early & 0.922 & 0.919 & $+0.006$ & 245 & 0.259 & 0.259 & $+0.22$ \
 \reportfig[width=0.95\linewidth]{F5b_eegnet_saliency_cross.pdf}
 \caption{Integrated Gradients of EEGNet, cross-subject (F5b): absolute attribution by channel and time, time courses of the P300 and motor regions (dashed: end of the \code{early} window; dotted: median RT) and scalp maps per time bin.}
 \label{fig:rq3-ig}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\reportfig[width=0.95\linewidth]{F5c_lda_patterns.pdf}
+\caption{Activation patterns of \code{lda_tw}, cross-subject (F5c), mean over the five folds. Left: pattern in the P300 and left motor regions per 50~ms bin (shading: range over folds; dashed: end of the \code{early} window). Right: scalp maps per time bin for the \code{full} (top) and \code{early} (bottom) models.}
+\label{fig:rq3-lda}
 \end{figure}

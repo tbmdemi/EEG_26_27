@@ -20,16 +20,17 @@ Mỗi dòng 1 đến 2 câu: việc đã giao nộp và trạng thái còn chờ
 | 2026-11-23 | Bảo | R3 Visualization | Chuẩn bị module tổng hợp/vẽ F3, CLI và unit tests giả lập; tái sử dụng evaluation R4, kiểm tra schema/cohort/fold và quy tắc subject. Chưa có CSV thật trên máy nên chưa xuất F3 chính thức hoặc sửa số liệu LaTeX. | nhánh `feat/erp-f3-aggregation`, [bàn giao](r3_review_and_handoff.md#f3) |
 | 2026-11-23 | Bảo | R3 Visualization | Audit 32 CSV R4/R5 thật (3.360 dòng, 35 subject), xác minh cross folds từ metrics khớp GroupKFold hiện tại khi thiếu manifest gốc; xuất F3 PNG 300 dpi/PDF và bảng theo subject, đối chiếu hình/CSV, cập nhật caption/nhận xét LaTeX và bổ sung tests. Không huấn luyện lại hoặc sửa CSV gốc. | nhánh `feat/erp-f3-aggregation`, [bàn giao](r3_review_and_handoff.md#f3) |
 | 2026-11-23 | Bảo | R3 ERP & Visualization | Hoàn thiện Methods/bảng P300 LaTeX theo quy tắc PM duyệt, tính lại median [Q1, Q3] từ CSV thật và giữ 5 target/1 distractor có cờ; kiểm tra/khôi phục F2, ERP, hành vi từ backup và chuẩn bị ZIP review kèm inventory/SHA256. Giữ nguyên output notebook trong HEAD; F2 cuối, hình QC R2 và upload Drive còn chờ người phụ trách. | nhánh `feat/erp-f3-aggregation`, [bàn giao R3](r3_review_and_handoff.md) |
+| 2026-11-27 | Minh | R1 Explainability | Kiểm tra rò rỉ và nhiễu vận động không dựa vào cắt cửa sổ (`scripts/09_control_tests.py`, 35 subject): baseline và xáo nhãn ở mức ngẫu nhiên, train `dis_std` rồi test `tgt_std` đạt AUC 0.944 so với 0.984. Hoàn thiện report EN/VI: bảng kiểm tra, hình F5c, mục đóng góp, bỏ nhãn draft của F2. | nhánh `tbm` |
 
 ## Tổng kết % đóng góp (chốt ở mốc M6)
 
 | Thành viên | Vai trò | Đóng góp chính | % |
 |---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
-| | | | |
-| | | | |
+| Trịnh Bình Minh | R1 PM, Explainability | Protocol, giải thích EEGNet và LDA, task đối chứng, kiểm tra rò rỉ và nhiễu vận động, F1, F5, ghép report | 20 |
+| Long | R2 Preprocessing | Pipeline tiền xử lý, release v2, QC, candidate sub-10/sub-13 | 20 |
+| Nguyễn Xuân Bảo | R3 ERP và Visualization | ERP, F2, đo đỉnh P300, so sánh hành vi, tổng hợp F3 | 20 |
+| Trần Đức Trung | R4 Classical ML | CV và metric dùng chung, `lda_tw`, `xdawn_rg`, thống kê RQ2, F4 | 20 |
+| Trần Bùi Hà Giang | R5 Deep Learning | EEGNet, ShallowConvNet, runner huấn luyện, file fold cố định | 20 |
 | **Tổng** | | | **100%** |
 
 Cả nhóm xác nhận (ghi tên + ngày):

@@ -35,6 +35,10 @@ from eegproj.evaluation.plots import plot_f3
 from eegproj.evaluation.splits import format_bids_subject, iter_cross_folds
 from eegproj.evaluation.stats import aggregate_subject_scores
 
+# Lưới chính: model x 2 setting x 2 window; mỗi model có 50 dòng within (5 subject x 5 fold x 2 window) + 10 cross
+N_COND = len(F3_MODELS) * 4
+N_ROWS = len(F3_MODELS) * 60
+
 
 def _synthetic_test_only_inputs():
     config = copy.deepcopy(load_config(find_root(Path(__file__).resolve().parent)))
@@ -99,7 +103,7 @@ class F3AggregationTests(unittest.TestCase):
     def test_subject_means_not_fold_or_trial_weighted_and_cross_unchanged(self):
         raw = validate_f3_metrics(self.raw, self.config, self.subjects, self.folds)
         subjects = aggregate_subject_scores(raw)
-        self.assertEqual(len(subjects), 16 * 5)
+        self.assertEqual(len(subjects), N_COND * 5)
         within = subjects.query("model == 'lda_tw' and setting == 'within' and window == 'full'")
         first = within.set_index("subject").loc["sub-01"]
         self.assertAlmostEqual(first.bal_acc, 0.6)
@@ -112,7 +116,7 @@ class F3AggregationTests(unittest.TestCase):
 
     def test_summary_quantiles_and_sample_sd_are_over_subjects(self):
         summary = summarise_f3(aggregate_subject_scores(self.raw))
-        self.assertEqual(len(summary), 16 * 3)
+        self.assertEqual(len(summary), N_COND * 3)
         row = summary.query(
             "model == 'lda_tw' and setting == 'within' and window == 'full' and metric == 'bal_acc'"
         ).iloc[0]
@@ -193,10 +197,10 @@ class F3AggregationTests(unittest.TestCase):
             root = Path(temp)
             _write_synthetic_test_only_repo(root, self.config, self.folds, self.log, self.raw)
             loaded, sources, audit = load_f3_inputs(root, self.config)
-            self.assertEqual(len(loaded), 240)
-            self.assertEqual(len(sources), 19)
+            self.assertEqual(len(loaded), N_ROWS)
+            self.assertEqual(len(sources), N_COND + 3)
             self.assertTrue(audit["cross_fold_verification"]["supplied_fold_csv_present"])
-            # Canonical filename must match row identity even when all 16 files exist.
+            # Canonical filename must match row identity even when all main-task files exist.
             path = root / "results/metrics/lda_tw_within_full_tgt_std.csv"
             original = path.read_bytes()
             changed = pd.read_csv(path).assign(model="xdawn_rg")
@@ -228,14 +232,14 @@ class F3AggregationTests(unittest.TestCase):
             fold_path = root / "results/cv_cross_subject_folds.csv"
             fold_path.unlink()
             loaded, sources, audit = load_f3_inputs(root, self.config)
-            self.assertEqual(len(loaded), 240)
-            self.assertEqual(len(sources), 18)
+            self.assertEqual(len(loaded), N_ROWS)
+            self.assertEqual(len(sources), N_COND + 2)
             evidence = audit["cross_fold_verification"]
             self.assertEqual(evidence["assignment_source"], "metrics_consensus")
             self.assertFalse(evidence["supplied_fold_csv_present"])
             self.assertFalse(evidence["is_original_r4_manifest"])
             self.assertTrue(evidence["matches_current_groupkfold"])
-            self.assertEqual(evidence["n_cross_conditions"], 8)
+            self.assertEqual(evidence["n_cross_conditions"], len(F3_MODELS) * 2)
             self.assertFalse(fold_path.exists())
 
     def test_cross_consensus_and_current_groupkfold_are_both_required(self):
@@ -267,10 +271,10 @@ class F3AggregationTests(unittest.TestCase):
             root = Path(temp)
             _write_synthetic_test_only_repo(root, self.config, self.folds, log, raw)
             loaded, _, audit = load_f3_inputs(root, self.config)
-            self.assertEqual(len(loaded), 240)
-            self.assertEqual(audit["n_metric_files"], 32)
-            self.assertEqual(audit["n_all_metric_rows"], 480)
-            self.assertEqual(audit["cross_fold_verification"]["n_cross_conditions"], 16)
+            self.assertEqual(len(loaded), N_ROWS)
+            self.assertEqual(audit["n_metric_files"], N_COND + 16)
+            self.assertEqual(audit["n_all_metric_rows"], N_ROWS + 240)
+            self.assertEqual(audit["cross_fold_verification"]["n_cross_conditions"], len(F3_MODELS) * 2 + 8)
             path = root / "results/metrics/lda_tw_within_full_dis_std.csv"
             corrupted = pd.read_csv(path)
             corrupted.loc[2, "bal_acc"] = np.nan
@@ -306,8 +310,8 @@ class F3AggregationTests(unittest.TestCase):
                 np.testing.assert_allclose(picture.info["dpi"], [300, 300], atol=0.01)
             self.assertTrue(pdf.read_bytes().startswith(b"%PDF"))
             subjects = pd.read_csv(subject_csv)
-            self.assertEqual(len(subjects), 80)
-            self.assertEqual(len(pd.read_csv(summary_csv)), 48)
+            self.assertEqual(len(subjects), N_COND * 5)
+            self.assertEqual(len(pd.read_csv(summary_csv)), N_COND * 3)
             # Independent calculation directly from the source rows, for every plotted box.
             for panel, (setting, window) in enumerate([(s, w) for s in ("within", "cross") for w in ("full", "early")]):
                 for model_index, model in enumerate(F3_MODELS):
@@ -319,7 +323,7 @@ class F3AggregationTests(unittest.TestCase):
                     ]
                     np.testing.assert_allclose(captured[panel][model_index], expected)
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            self.assertEqual(manifest["n_raw_rows"], 240)
+            self.assertEqual(manifest["n_raw_rows"], N_ROWS)
             self.assertEqual(manifest["n_subjects"], 5)
             for source in manifest["sources"]:
                 self.assertEqual(source["sha256"], hashlib.sha256((root / source["path"]).read_bytes()).hexdigest())

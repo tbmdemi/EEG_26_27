@@ -164,6 +164,17 @@ class TestFeaturesAndModels(unittest.TestCase):
         self.assertTrue(np.isfinite(probs).all())
 
 
+    def test_chunked_ledoit_wolf_matches_pyriemann(self):
+        from pyriemann.utils.covariance import covariances
+
+        rng = np.random.default_rng(0)
+        x = rng.normal(size=(12, 2501)) * rng.uniform(0.5, 20, size=(12, 1)) + 3.0
+        x[:2] = x[2:4] * 0.5 + x[:2] * 1e-3  # gần suy biến như EEG đã ICA
+        expected = covariances(x[None], estimator="lwf")[0]
+        got = _RankSafeXdawnEstimator(estimator="lwf")(x)
+        np.testing.assert_allclose(got, expected, rtol=1e-10, atol=1e-12)
+
+
 class TestRunnerAndChannelAlignment(unittest.TestCase):
     def test_cross_subject_channel_reordering_gives_identical_scores(self):
         subjects = ["01", "03", "04", "05", "06"]

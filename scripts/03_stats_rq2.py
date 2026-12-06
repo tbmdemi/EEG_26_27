@@ -3,6 +3,9 @@
 Usage:
     python scripts/03_stats_rq2.py
     python scripts/03_stats_rq2.py --metric auc --out-csv results/rq2_wilcoxon_holm_auc.csv
+    python scripts/03_stats_rq2.py --models lda_tw xdawn_rg eeginception --out-csv results/rq2_sensitivity_eeginception.csv
+
+Mặc định chỉ chọn best trong `evaluation.stats.rq2_models` (mô hình đăng ký trước).
 """
 
 import argparse
@@ -46,6 +49,9 @@ def main() -> None:
         help="Output stem for Figure F4 (.png and .pdf); defaults to <paths.figures>/F4_paired_classical_vs_dl.",
     )
     parser.add_argument("--dpi", type=int, default=300, help="PNG resolution in dots per inch (default: 300).")
+    parser.add_argument(
+        "--models", nargs="+", default=None, help="Ứng viên chọn best; mặc định evaluation.stats.rq2_models."
+    )
     args = parser.parse_args()
 
     root = find_root(Path(__file__).resolve().parent)
@@ -53,6 +59,8 @@ def main() -> None:
 
     task_filter = None if args.task == "all" else args.task
     all_df = load_all_metrics(root, config, task_name=task_filter)
+    models = args.models or config["evaluation"]["stats"]["rq2_models"]
+    all_df = all_df.loc[all_df["model"].isin(models)]
     sub_df = aggregate_subject_scores(all_df)
     stats_df = compute_rq2_wilcoxon_holm(sub_df, metric=args.metric)
 

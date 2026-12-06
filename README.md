@@ -82,6 +82,8 @@ Cần dữ liệu v2 (`python scripts/00_get_data.py`). Đã triển khai `lda_t
 python scripts/02_run_classical_ml.py                # 2 models × 2 settings × 2 windows × 3 tasks (24 CSVs)
 python scripts/03_stats_rq2.py --metric bal_acc      # thống kê RQ2 + hình F4 (sau khi có CSV của R5)
 python scripts/03_stats_rq2.py --metric auc --out-csv results/rq2_wilcoxon_holm_auc.csv --fig-stem figures/F4_paired_classical_vs_dl_auc
+# phân tích độ nhạy: EEG-Inception (thêm sau) thay cho DL đăng ký trước
+python scripts/03_stats_rq2.py --models lda_tw xdawn_rg eeginception --out-csv results/rq2_sensitivity_eeginception.csv --fig-stem figures/F4_sensitivity_eeginception
 ```
 
 - Kiểm tra code R4: `python -m unittest tests.test_r4_ml -v`, `python -m ruff check src/eegproj/evaluation/splits.py src/eegproj/evaluation/stats.py src/eegproj/evaluation/__init__.py src/eegproj/features src/eegproj/models/classical.py src/eegproj/models/runner.py src/eegproj/models/__init__.py scripts/02_run_classical_ml.py scripts/03_stats_rq2.py tests/test_r4_ml.py`.
@@ -118,6 +120,7 @@ Phương pháp: [`reports/methods_dl_draft.md`](reports/methods_dl_draft.md).
 | R4, thống kê RQ2 | `python scripts/03_stats_rq2.py --metric bal_acc` |
 | R5, deep learning | `python scripts/04_train_dl.py` hoặc `python scripts/04_get_dl_results.py` |
 | R1, giải thích | `python scripts/05_explain_dl.py` và `python scripts/06_explain_lda.py` |
+| R1, kiểm tra rò rỉ và nhiễu vận động | `python scripts/09_control_tests.py` |
 | Hình pipeline F1 | `python scripts/07_plot_pipeline.py` |
 
 Xem [phân vai và checklist](docs/04_roles_and_tasks.md) để biết đầu vào, đầu ra và tình trạng từng vai. Tham số phân tích chỉ lấy từ [config.yaml](configs/config.yaml); quy tắc đã chốt nằm trong [analysis protocol](docs/03_analysis_protocol.md).

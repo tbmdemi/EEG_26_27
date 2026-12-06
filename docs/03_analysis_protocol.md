@@ -36,7 +36,7 @@ Dữ liệu chính thức dùng cho mọi phân tích hiện là `preproc_v2_202
   - `distractor (S7)` vs `standard (S5)` — sự kiện hiếm nhưng **không bấm nút**
   - `target (S6)` vs `distractor (S7)` — cùng hiếm, khác nhau ở chỗ **có bấm nút / là mục tiêu**
 
-## 3. Cửa sổ thời gian — kiểm soát nhiễu vận động
+## 3. Cửa sổ thời gian và nhiễu vận động
 
 Sau khi lọc hành vi, **mọi** trial target đều có bấm nút và **không** trial standard/distractor nào có → mô hình có thể học **tín hiệu vận động** thay vì P300. Vì vậy mọi mô hình chạy trên 2 cửa sổ:
 
@@ -46,6 +46,8 @@ Sau khi lọc hành vi, **mọi** trial target đều có bấm nút và **khôn
 | `early` | 0–450 ms | Kết thúc trước phần lớn thời điểm bấm (RT trung bình − 1.5 SD ≈ 444 ms) |
 
 Nếu hiệu năng giảm mạnh từ `full` → `early`, hoặc saliency tập trung ở vùng vận động sau ~450 ms, cần bàn kỹ trong report.
+
+Cửa sổ `early` chỉ **giảm**, không loại được nhiễu vận động: chuẩn bị vận động (MRCP/LRP, CNV) bắt đầu trước lúc bấm nên một phần nằm trong 0 đến 450 ms. Vì vậy kết luận về nhiễu vận động dựa thêm vào các kiểm tra không cắt cửa sổ trong `scripts/09_control_tests.py` (xem Changelog 2026-11-27).
 
 ## 4. Thiết lập đánh giá
 
@@ -81,6 +83,7 @@ Quy tắc chống rò rỉ dữ liệu (data leakage):
 |---|---|
 | `eegnet` | EEGNet (braindecode `EEGNetv4`) |
 | `shallow` | ShallowFBCSPNet |
+| `eeginception` (bổ sung) | EEG-Inception (Santamaria-Vazquez et al. 2020) |
 | `conformer` (tùy chọn) | EEG-Conformer |
 
 Đầu vào DL: epoch đã chuẩn hóa theo kênh (thống kê tính trên train), resample còn **128 Hz** cho DL nếu cần tiết kiệm tính toán (ghi rõ).
@@ -104,6 +107,7 @@ subject, fold, model, family, setting, window, task, bal_acc, auc, f1_target, n_
   - `within`: trung bình metric của 5 fold trong từng subject;
   - `cross`: metric trên subject đó khi nó nằm trong test fold.
 - So sánh **mô hình classical tốt nhất vs DL tốt nhất** (chọn theo trung vị balanced accuracy, cửa sổ `full`) bằng **Wilcoxon signed-rank** (two-sided), ghép cặp theo subject, riêng cho từng setting (`within`, `cross`).
+- Chỉ chọn best trong các mô hình đăng ký trước (`evaluation.stats.rq2_models`: `lda_tw`, `xdawn_rg`, `eegnet`, `shallow`). `eeginception` thêm sau khi có kết quả nên chỉ báo như phân tích độ nhạy (`--models lda_tw xdawn_rg eeginception`, ra `results/rq2_sensitivity_eeginception*.csv`).
 - Không dùng (subject, fold) làm đơn vị: các fold cùng một người không độc lập.
 - Nhiều phép so sánh → hiệu chỉnh **Holm**.
 - Báo kèm: trung vị chênh lệch + effect size (rank-biserial).
@@ -139,6 +143,9 @@ Quy ước hình: lưu `figures/F<số>_<mô-tả>.png` (300 dpi) + `.pdf`; font
 | Ngày | Thay đổi | Lý do | Người đề xuất |
 |---|---|---|---|
 | | Phiên bản đầu | | |
+| 2026-11-27 | **RQ2 chỉ chọn best trong mô hình đăng ký trước** (`evaluation.stats.rq2_models` trong config, `scripts/03_stats_rq2.py --models`). `eeginception` không được xét làm DL-best; so sánh `eeginception` với `xdawn_rg` là phân tích độ nhạy. F3 và bảng RQ1 thêm `eeginception` (đánh dấu bổ sung). RQ3 vẫn giải thích EEGNet | EEG-Inception thêm sau khi đã có kết quả và chỉ hơn EEGNet khoảng 0.01 bal_acc, không có ý nghĩa sau Holm; chọn nó làm DL-best sẽ là lựa chọn mô hình sau khi xem kết quả và làm RQ2 lệch với RQ3 | PM (Minh) |
+| 2026-11-27 | **Thêm mô hình DL `eeginception`** (EEG-Inception, Santamaria-Vazquez et al. 2020) viết bằng PyTorch thuần trong `src/eegproj/models/dl.py`, theo code Keras gốc của tác giả: 3 nhánh temporal 0.5/0.25/0.125 s, depthwise spatial x2 với max-norm 1, dropout 0.25, ELU; với 8 kênh và 128 mẫu có đúng 14926 tham số như bài báo. Tham số ở `models.dl.eeginception`. Huấn luyện giống EEGNet/Shallow (Adam 1e-3, batch 64, cross-entropy có trọng số lớp, early stopping, cùng fold), task `tgt_std`, cả 2 setting và 2 cửa sổ | Thêm một mạng thiết kế riêng cho ERP để so sánh với EEGNet; không đổi tham số của các mô hình khác | PM (Minh) |
+| 2026-11-27 | **R1 - Kiểm tra rò rỉ và nhiễu vận động** (`scripts/09_control_tests.py`, `lda_tw` within, 5 đoạn liên tiếp chia trên mọi trial cả 3 lớp để chấm được distractor trên cùng fold test). (1) Rò rỉ: cửa sổ baseline -200 đến 0 ms; train với nhãn xáo trộn. (2) Chuyển task: train `dis_std` (không lớp nào bấm nút) rồi test `tgt_std`. (3) Target RT nhanh/chậm (chia tại trung vị RT từng người). (4) Kênh đối xứng: trung bình cặp kênh trái/phải (bỏ phần lệch bên, tức LRP) và hiệu trái trừ phải. Sửa tiêu đề mục 3: cửa sổ `early` không loại hẳn nhiễu vận động. Không đổi config, CV hay metric của các mô hình chính | Phản biện của giám khảo: cửa sổ `early` không loại được MRCP/CNV, cần soát rò rỉ và overfitting | R1 (Minh) |
 | 2026-11-22 | Duyệt quy tắc mô tả đỉnh P300 tại Pz: median [IQR] cho target và distractor; giữ và báo số ứng viên có cờ; không gán danh tính P300 cho mọi cực đại | Chốt cách báo cáo các ứng viên P300 mà không loại người hoặc diễn giải quá mức | PM |
 | 2026-11-19 | **Within-subject CV: 5 đoạn liên tiếp đều nhau** (`evaluation.within.split: equal_segments`) thay cho 5 block giữa các lần nghỉ `S 10`. Trial vẫn theo thứ tự ghi, không xáo trộn; mỗi đoạn có số trial gần bằng nhau. Block gốc giữ ở cột `s10_block`. Dùng `eegproj.evaluation.folds.within_cv_metadata` trước `iter_within_folds` | Các block `S 10` lệch nhau nhiều: block cuối ở mọi subject chỉ có ~40–50 trial và 0–4 target (sub-13: 0 target → fold không xác định, code dừng; sub-07/10/11: 1 target → balanced accuracy của fold gần như ngẫu nhiên). Protocol §4 cho phép "5 đoạn liên tiếp"; với cách chia mới, cả 35 subject × 3 task đều có đủ 2 lớp ở mọi fold. **R4 cần dùng cùng cách chia** để RQ2 ghép cặp đúng | R5 — chờ nhóm review |
 | 2026-11-19 | **R5 — Deep Learning.** (1) Thêm hyperparameter DL vào `models.dl` (kernel/pooling tính theo giây, `min_delta`); giá trị cũ giữ nguyên. (2) Validation cho early stopping: `within` = 20% trial cuối của mỗi block train; `cross` = 20% subject train (seed + fold). (3) EEGNet/ShallowConvNet viết bằng PyTorch thuần theo đúng kiến trúc gốc thay vì import braindecode `EEGNetv4`. (4) Resample cả epoch 250 → 128 Hz rồi mới cắt cửa sổ. (5) Ghi `results/cv_cross_subject_folds.csv` từ `iter_cross_folds` của R4 và mọi lần chạy sau đọc lại file này. (6) Cột `seed` = seed config; mô hình fold k khởi tạo bằng seed + k | (2) Validation tách theo thời gian/subject giống cấu trúc test, tránh trial liền kề ở cả fit và validation; trên sub-01 cho kết quả tương đương chia ngẫu nhiên phân tầng (0.723 vs 0.734 bal. acc.). (3) Kiểm soát được tên lớp và đọc trọng số cho explainability, không phụ thuộc phiên bản braindecode. (4) Tránh hiệu ứng biên khi resample. (5) Protocol §4 yêu cầu lưu fold | R5 — chờ nhóm review |

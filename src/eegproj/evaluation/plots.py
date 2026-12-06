@@ -23,7 +23,7 @@ def plot_f3(subject_scores, config, output_stem, *, synthetic_test_only=False):
     stem = Path(output_stem)
     with plt.rc_context({"font.size": max(10, config["erp"]["font_size"]), "pdf.fonttype": 42}):
         # Near the report's 16 cm text width, so labels remain >=10 pt in print.
-        fig, axes = plt.subplots(2, 2, figsize=(6.4, 5.5), sharex=True, sharey=True, layout="constrained")
+        fig, axes = plt.subplots(2, 2, figsize=(6.4, 6.4), sharex=True, sharey=True, layout="constrained")
         try:
             for row, setting in enumerate(F3_SETTINGS):
                 for col, window in enumerate(F3_WINDOWS):
@@ -45,7 +45,9 @@ def plot_f3(subject_scores, config, output_stem, *, synthetic_test_only=False):
                     ax.set_title(f"{setting.capitalize()} | {window}: {start * 1000:g}–{end * 1000:g} ms")
                     ax.text(0.98, 0.04, f"N = {len(data[0])} subjects", transform=ax.transAxes, ha="right")
                     ax.set_xticks(range(1, len(F3_MODELS) + 1), list(F3_MODELS))
-                    ax.tick_params(axis="x", labelbottom=True, labelrotation=20)
+                    ax.tick_params(axis="x", labelbottom=True, labelrotation=35)
+                    # 5 nhãn dài: căn phải để không chồng lên nhau
+                    plt.setp(ax.get_xticklabels(), ha="right", rotation_mode="anchor")
                     ax.set_ylim(0, 1.02)
                     ax.grid(axis="y", alpha=0.18)
                     if col == 0:
