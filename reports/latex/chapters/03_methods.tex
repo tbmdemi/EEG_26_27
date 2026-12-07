@@ -2,36 +2,49 @@
 \section{Methods}
 \label{ch:methods}
 
-All decisions were fixed in a written protocol before the models were run (Figure~\ref{fig:pipeline}). One preprocessed data release was used by every step, and all models shared the same splits, metrics and output format.
+We fixed all analysis decisions in a written protocol before running the models (Figure~\ref{fig:pipeline}). Every step used the same preprocessed data release, and every model used the same data splits, metrics and output format.
 
 \begin{figure}[H]
 \centering
 \reportfig{F1_pipeline.pdf}
-\caption{Analysis pipeline (F1). Labels R1 to R5 give the responsible team role (Section~\ref{ch:contributions}).}
+\caption{Analysis pipeline (F1). Labels R1 to R5 give the team role responsible for each step (Section~\ref{ch:contributions}).}
 \label{fig:pipeline}
 \end{figure}
 
 \subsection{Preprocessing}
 \label{sec:preprocessing}
-Preprocessing used MNE-Python \citep{gramfort2013}. Bad channels (robust z-score of the channel standard deviation above 5, or flat) were interpolated, the data were band-pass filtered at 0.1 to 40~Hz (zero-phase FIR) and re-referenced to the average. Extended Infomax ICA was fitted on a 1~Hz high-passed copy, and components labelled as eye blink or muscle with a probability of at least 0.8 by ICLabel \citep{piontonachini2019} were removed (7.5 per participant on average). Data were resampled to 250~Hz and cut into epochs from $-200$ to 800~ms with a $-200$ to 0~ms baseline; epochs above 150~µV peak-to-peak were rejected.
+We preprocessed the data with MNE-Python \citep{gramfort2013} in the following steps:
+\begin{enumerate}
+  \item Bad channels (flat, or robust z-score of the channel standard deviation above 5) were interpolated.
+  \item The data were band-pass filtered at 0.1 to 40~Hz (zero-phase FIR) and re-referenced to the average.
+  \item Extended Infomax ICA was fitted on a copy high-passed at 1~Hz. Components that ICLabel \citep{piontonachini2019} labelled as eye blink or muscle with a probability of at least 0.8 were removed (7.5 per participant on average).
+  \item The data were resampled to 250~Hz and cut into epochs from $-200$ to 800~ms, with a $-200$ to 0~ms baseline. Epochs above 150~µV peak-to-peak were rejected.
+\end{enumerate}
 
 \subsection{ERP analysis}
 \label{sec:erp-methods}
-ERPs at Pz, CPz and Cz were averaged within each participant and condition, then across participants with equal weights (SEM across participants). Following the approved descriptive rule, we selected the largest signed recorded voltage at Pz between 300 and 600~ms separately for targets and distractors, taking the first sample in a tie. We applied no rectification, extra smoothing or interpolation; sampling at 250~Hz gives a 4~ms resolution. Nonpositive maxima, maxima at or within 20~ms of a window boundary, ties and maxima failing the local-maximum check were flagged. All candidates, including flagged ones, were retained. Amplitude and latency were summarised as median [Q1, Q3] across the 35 participants per condition, with linearly interpolated quartiles. CPz and Cz were supplementary and were not pooled with Pz. These candidate measurements do not confirm that every maximum is a P300 component.
+ERPs at Pz, CPz and Cz were averaged within each participant and class, and then across participants with equal weights; SEM is across participants.
+
+To describe the P300 peak, we used the approved descriptive rule. For each participant we took the largest voltage at Pz between 300 and 600~ms, separately for targets and distractors. In a tie we took the first sample. We did not rectify, smooth or interpolate the signal; at 250~Hz the time resolution is 4~ms. A candidate was flagged if it was not positive, lay at or within 20~ms of a window edge, was tied, or failed the local-maximum check. Flagged candidates were kept. Amplitude and latency are summarised as median [Q1, Q3] over the 35 participants, with linearly interpolated quartiles. CPz and Cz are supplementary and were not pooled with Pz. These measurements are descriptive: they do not show that every maximum is a P300.
 
 \subsection{Tasks and time windows}
 \label{sec:tasks}
-The main task was target versus standard (\code{tgt_std}). Two control tasks separate the P300 from the response: distractor versus standard (\code{dis_std}; rare versus frequent, no response in either class) and target versus distractor (\code{tgt_dis}; both rare, only targets have a response). All models were run on a \code{full} window (0 to 800~ms) and an \code{early} window (0 to 450~ms), which ends before most responses (median RT 536~ms; 25\% of RTs below 461~ms).
+The main task was target versus standard (\code{tgt_std}). Two control tasks help to separate the P300 from the button press:
+\begin{itemize}
+  \item distractor versus standard (\code{dis_std}): rare versus frequent, no response in either class;
+  \item target versus distractor (\code{tgt_dis}): both rare, only targets have a response.
+\end{itemize}
+Every model was run on a \code{full} window (0 to 800~ms) and an \code{early} window (0 to 450~ms). The early window ends before most responses (median RT over all targets 525~ms; 25\% of RTs below 461~ms).
 
 \subsection{Models}
 \label{sec:classical}
 \label{sec:dl}
-Table~\ref{tab:models} summarises the four pre-specified models and EEG-Inception, which was added after the main results were known. The classical models used scikit-learn \citep{pedregosa2011} and pyRiemann. The deep networks were written in PyTorch \citep{paszke2019} following the original architectures; they received the epoch resampled to 128~Hz and z-scored per channel with training statistics, and were trained with Adam (learning rate $10^{-3}$, batch 64), class-weighted cross-entropy and early stopping on a validation split taken from the training data (patience 20, at most 200 epochs). No hyperparameters were tuned.
+Table~\ref{tab:models} lists the four pre-specified models and EEG-Inception, which we added after the main results were known. The classical models used scikit-learn \citep{pedregosa2011} and pyRiemann. The deep networks were written in PyTorch \citep{paszke2019} following the original architectures. Their input was the epoch resampled to 128~Hz and z-scored per channel with training statistics. They were trained with Adam (learning rate $10^{-3}$, batch 64) and class-weighted cross-entropy, with early stopping on a validation split taken from the training data (patience 20, at most 200 epochs). No hyperparameters were tuned.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Models. All learned steps were fitted on the training data of each fold only.}
+\caption{Models. Every learned step was fitted on the training data of each fold only.}
 \label{tab:models}
 \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \toprule
@@ -48,12 +61,31 @@ Table~\ref{tab:models} summarises the four pre-specified models and EEG-Inceptio
 
 \subsection{Evaluation}
 \label{sec:evaluation}
-Within participants, each recording was split in time order into five equal segments (5-fold blocked cross-validation without shuffling). Across participants, the 35 participants were split into five fixed folds (GroupKFold), shared by all models. The metrics were balanced accuracy and AUC (chance 0.5), with the F1 score of the target class as a secondary metric. The unit of statistics was the participant (within: mean over folds). For RQ2, the best classical and the best DL model among the four pre-specified models (highest median balanced accuracy in the \code{full} window) were compared with two-sided Wilcoxon signed-rank tests, Holm-corrected \citep{holm1979} over the four setting and window combinations, with the rank-biserial correlation $r$ as effect size \citep{vallat2018}. Because EEG-Inception was added after this comparison, it was not a candidate for the best DL model; the same test with EEG-Inception in place of EEGNet is reported as a sensitivity analysis.
+Within participants, we split each recording in time order into five equal segments and used them as the folds of a blocked 5-fold cross-validation, without shuffling. Across participants, we split the 35 participants into five fixed folds (GroupKFold), and all models used the same folds.
+The metrics were balanced accuracy and AUC (chance 0.5), with the F1 score of the target class as a secondary metric. The unit of statistics was the participant; within participants we used the mean over folds.
+
+For RQ2 we compared the best classical model with the best DL model. Both were chosen among the four pre-specified models by the highest median balanced accuracy in the \code{full} window. We used two-sided Wilcoxon signed-rank tests with Holm correction \citep{holm1979} over the four setting and window combinations, and the rank-biserial correlation $r$ as effect size \citep{vallat2018}. EEG-Inception was added after this comparison, so it could not be chosen as the best DL model; the same test with EEG-Inception instead of EEGNet is reported as a sensitivity analysis.
 
 \subsection{Model explanation}
 \label{sec:explain-methods}
-We explained EEGNet, the best DL model, exactly as evaluated (each participant by the models that had it in their test set). Its 16 spatial filters were converted into activation patterns \citep{haufe2014} and compared with the target-minus-standard ERP map (250 to 600~ms) by spatial correlation; a filter's importance was the drop in test AUC when it was removed. Integrated Gradients \citep{sundararajan2017} (64 steps, baseline the training mean) attributed the logit difference of each correctly classified target to channels and time points. To separate the P300 from the right-hand response, we compared a parietal P300 region (Pz, CPz, POz, CP1, CP2, P1, P2) with a left central motor region (C3, C1, C5, FC3, CP3) in four time bins; a region's enrichment is its share of the absolute attribution divided by its share of channels (1 = an average channel). EEGNet was also trained and explained on the two control tasks with the same code and folds. As a linear reference, we computed the activation patterns of \code{lda_tw}.
+We explained EEGNet, the best DL model, exactly as it was evaluated: each participant was explained by the models that had this participant in the test set. We used three methods.
+First, we turned the 16 spatial filters of EEGNet into activation patterns \citep{haufe2014} and compared each pattern with the target-minus-standard ERP map (250 to 600~ms) by spatial correlation. The importance of a filter is the drop in test AUC when that filter is removed. Second, Integrated Gradients \citep{sundararajan2017} (64 steps, baseline equal to the training mean) assigned the logit difference of each correctly classified target to channels and time points. Third, as a linear reference, we computed the activation patterns of \code{lda_tw}.
+To separate the P300 from the right-hand response, we compared a parietal P300 region (Pz, CPz, POz, CP1, CP2, P1, P2) with a left central motor region (C3, C1, C5, FC3, CP3) in four time bins. A region's enrichment is its share of the absolute attribution divided by its share of channels, so 1 means an average channel. EEGNet was also trained and explained on the two control tasks with the same code and folds.
 
 \subsection{Leakage and motor-confound checks}
 \label{sec:control-methods}
-Motor preparation starts several hundred milliseconds before a button press, so the \code{early} window reduces it but cannot exclude it. We therefore added four checks that do not depend on the window, all with \code{lda_tw} within participants. The five contiguous segments were here formed over the trials of all three classes, so that every class was scored on the same test segment. (1) Leakage: models were trained on the prestimulus baseline ($-200$ to 0~ms), which carries no stimulus information, and on the \code{full} window with permuted training labels; both should give an AUC of 0.5. (2) Task transfer: a model trained on distractor versus standard, where neither class contains a response, was tested on target versus standard, which it can only solve through activity shared by rare stimuli. (3) Response time: targets were split at each participant's median RT, because a fixed window contains more motor preparation when the response is fast. (4) Lateralisation: the right-hand press produces left-lateralised motor preparation, whereas the P3b is symmetric around the midline. We averaged each left channel with its right mirror (removing lateralised activity) or took half their difference (keeping only lateralised activity). Each check is summarised as the median AUC over the 35 participants.
+Motor preparation starts several hundred milliseconds before a button press. The \code{early} window therefore reduces it but cannot remove it. We added four checks that do not depend on the time window. All used \code{lda_tw} within participants. Here the five segments were formed over the trials of all three classes, so every class was scored on the same test segment.
+\begin{enumerate}
+  \item \textbf{Leakage.} Models were trained on the prestimulus baseline ($-200$ to 0~ms), which holds no stimulus information, and on the \code{full} window with shuffled training labels. Both should give an AUC of 0.5.
+  \item \textbf{Task transfer.} A model trained on distractor versus standard, where no class has a response, was tested on target versus standard. It can only succeed through activity that rare stimuli share.
+  \item \textbf{Response time.} Targets were split at each participant's median RT. A fixed window contains more motor preparation when the response is fast.
+  \item \textbf{Lateralisation.} A right-hand press causes left-lateralised motor preparation, while the P3b is symmetric around the midline. We averaged each left channel with its right mirror, which removes lateralised activity, or took half their difference, which keeps only lateralised activity.
+\end{enumerate}
+Each check is summarised as the median AUC over the 35 participants.
+
+After the main results, a separate script (\src{scripts/10_r4_overfit_and_ablation_audit.py}) ran two more sets of checks on the same 35 participants and folds. They are supplementary and did not change the pre-specified models.
+\begin{enumerate}
+  \setcounter{enumi}{4}
+  \item \textbf{Spatial ablation.} We kept only 35 parietal and occipital channels, re-referenced to the mean of TP9 and TP10, and removed the 92 frontal, central and motor channels. To reduce motor preparation inside the window further, we also kept only targets with RT of at least 600~ms. As the opposite case, one model used only the 25 sensorimotor channels (C, FC, FCC, CCP).
+  \item \textbf{Overfitting and regularisation.} We compared training and test balanced accuracy of the classical models and tried stronger regularisation: \code{lda_tw} with 100~ms bins, \code{xdawn_rg} with 2 filters and $C = 0.1$, and $C$ chosen by inner 3-fold cross-validation. Across participants we also tried causal re-centring of \code{xdawn_rg}: subtracting the running mean of the earlier, unlabelled test trials of the new participant. Finally we tried an optional band-power model (\code{bp_svm}: Welch log power in the delta, theta, alpha and beta bands, 508 features, with SVM or random forest).
+\end{enumerate}

@@ -1,13 +1,13 @@
 # Q&A dự phòng cho buổi thuyết trình
 
-Report đã rút gọn còn khoảng 15 trang. File này giữ các chi tiết đã bỏ khỏi report và câu trả lời ngắn cho các câu hỏi dễ gặp. Mọi số liệu lấy từ `results/` (data v2, 35 subject) và đã đối chiếu ngày 2026-11-22. Cột "Ai trả lời" chỉ là gợi ý, ai cũng nên đọc hết vì cả nhóm đều bị hỏi.
+Report giữ ngắn (khoảng 20 trang tính cả hình). File này giữ các chi tiết đã bỏ khỏi report và câu trả lời ngắn cho các câu hỏi dễ gặp. Mọi số liệu lấy từ `results/` (data v2, 35 subject) và đã đối chiếu ngày 2026-11-22. Cột "Ai trả lời" chỉ là gợi ý, ai cũng nên đọc hết vì cả nhóm đều bị hỏi.
 
 ## 1. Phần đã bỏ khỏi report và nơi xem lại
 
 | Nội dung | Xem ở đâu |
 |---|---|
 | Bảng 42 subject (số trial đúng, số epoch giữ, lý do loại, cờ) | `reports/r2_subject_epoch_table.md`, `results/preproc_log.csv` |
-| Chi tiết tiền xử lý (ICA, kênh hỏng, chỗ nối recording, QC) | `reports/report_template.md` mục 3.1, `reports/r2_qc_and_handoff.md` |
+| Chi tiết tiền xử lý (ICA, kênh hỏng, chỗ nối recording, QC) | `reports/r2_qc_and_handoff.md` |
 | Bảng hành vi so với bài báo, hình hành vi | `results/erp/behaviour_vs_paper.csv`, `figures/R3_behaviour_comparison.png` |
 | Difference wave, topomap 300/400/500/600 ms, ERP 3 kênh | `figures/F2_difference_wave.png`, `F2_topomap_timecourse.png`, `F2_erp_grand_average.png` |
 | Hình pattern LDA (F5c), IG within-subject, IG của task đối chứng | `figures/F5c_lda_patterns.png`, `F5b_eegnet_saliency_within*.png`, `F5b_eegnet_saliency_cross_{dis_std,tgt_dis}.png` |
@@ -45,7 +45,7 @@ Report đã rút gọn còn khoảng 15 trang. File này giữ các chi tiết �
 
 **Vì sao balanced accuracy, không dùng accuracy?** Khoảng 6 standard mỗi target, đoán toàn standard đã được 86% accuracy.
 
-**Cửa sổ early vì sao 450 ms?** RT trung bình bài báo 542 (SD 66) ms, trừ 1.5 SD là khoảng 443 ms. Trong nhóm 35 người: RT trung vị 536 ms, 10% dưới 412 ms, 25% dưới 461 ms. Vậy early kết thúc trước phần lớn lần bấm, nhưng không phải tất cả.
+**Cửa sổ early vì sao 450 ms?** RT trung bình bài báo 542 (SD 66) ms, trừ 1.5 SD là khoảng 443 ms. Trong nhóm 35 người: RT trung vị 525 ms trên mọi target (536 ms nếu lấy trung vị của RT trung vị từng người), 10% dưới 412 ms, 25% dưới 461 ms. Vậy early kết thúc trước phần lớn lần bấm, nhưng không phải tất cả.
 
 **Within-subject chia thế nào?** 5 đoạn liên tiếp bằng nhau theo thời gian, không xáo trộn, để trial cạnh nhau không rơi vào cả train và test. Không dùng 5 block theo lần nghỉ S10 vì block cuối chỉ có khoảng 40 đến 50 trial và 0 đến 4 target (sub-13 không có target), fold sẽ không tính được.
 
@@ -92,7 +92,7 @@ EEGNet: dis_std 0.866 / 0.824 / 0.839 / 0.783; tgt_dis 0.684 / 0.549 / 0.723 / 0
 
 **Có chắc giải thích đúng mô hình đã báo cáo?** Có. Trước khi giải thích, tính lại quyết định trên tập test và so với dự đoán đã lưu: sai lệch lớn nhất của hiệu logit là 0.00011.
 
-**Spatial pattern (cross):** filter quan trọng nhất của mỗi fold ở cửa sổ full giống bản đồ P300, |r| từ 0.61 đến 0.91, trung vị 0.83, đỉnh ở CCP2h, PPO1h, PPO2h. 9/10 filter hạng 1 và 2 có |r| từ 0.5 trở lên. Bỏ một filter làm AUC giảm tối đa 0.018, tức thông tin trải trên nhiều filter dư thừa. Độ quan trọng không tương quan với độ giống P300 trên toàn bộ 80 filter (Spearman rho 0.19, p 0.09). Cửa sổ early: 3 fold dùng pattern ở Pz hoặc CP1 (|r| từ 0.90 trở lên), fold 0 dùng pattern chẩm phải (|r| 0.03), fold 3 dùng trán trung tâm trái (|r| 0.53).
+**Spatial pattern (cross):** filter quan trọng nhất của mỗi fold ở cửa sổ full giống bản đồ P300, |r| từ 0.61 đến 0.91, trung vị 0.83, đỉnh ở CCP2h, PPO1h, PPO2h. 9/10 filter hạng 1 và 2 có |r| từ 0.5 trở lên. Bỏ một filter làm AUC giảm tối đa 0.010 (0.018 ở cửa sổ early), tức thông tin trải trên nhiều filter dư thừa. Độ quan trọng không tương quan với độ giống P300 trên toàn bộ 80 filter (Spearman rho 0.19, p 0.09). Cửa sổ early: 3 fold dùng pattern ở Pz hoặc CP1 (|r| từ 0.90 trở lên), fold 0 dùng pattern chẩm phải (|r| 0.03), fold 3 dùng trán trung tâm trái (|r| 0.53).
 
 **IG theo thời gian:** đỉnh 495 ms (cross), 511 ms (within), trước RT trung vị. IG có dấu của vùng P300 đỉnh 472 và 456 ms, gần đỉnh P3b. Khoảng nửa attribution nằm sau 450 ms (0.53 cross, 0.51 within).
 

@@ -1,0 +1,380 @@
+% !TeX program = xelatex
+% Slide thuyết trình (tiếng Anh), beamer mặc định, font Fira Sans.
+% Compile trong reports/latex/slides/: tectonic slides.tex
+% Số liệu lấy từ report tiếng Anh (chapters/). Hình S3, S4, S5b vẽ lại cho slide bằng scripts/11_slide_figures.py.
+% Lời nói EN/VI nằm trong \note của từng frame, xuất ra script_en_vi.docx bằng make_script_docx.py.
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ---- Font: Fira Sans có đủ dấu tiếng Việt và µ ----
+\usepackage{fontspec}
+\setsansfont{FiraSans}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,
+  ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic]
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{calc}
+
+% ---- Màu và giao diện đơn giản ----
+\definecolor{navy}{HTML}{14213D}
+\definecolor{paper}{HTML}{F7F6F2}
+\definecolor{panel}{HTML}{ECEAE3}
+\definecolor{bodytext}{HTML}{4A5568}
+\definecolor{cblue}{HTML}{2F5FB3}
+\definecolor{corange}{HTML}{B8641C}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{structure}{fg=cblue}
+\setbeamercolor{alerted text}{fg=corange}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\color{bodytext}\scriptsize\insertframenumber\hspace{1.2em}\vspace{0.8em}}
+
+% ---- Macro ----
+% Hình lấy từ figures/ của repo (bản pdf).
+\newcommand{\figdir}{../../../figures}
+\newcommand{\fig}[2][]{\includegraphics[#1]{\figdir/#2}}
+% Hình chiếm cả slide, kèm một dòng chú thích.
+\newcommand{\bigfig}[2]{\centering\fig[width=\linewidth,height=0.72\textheight,keepaspectratio]{#1}\par\vspace{0.6em}{\small\color{bodytext}#2}}
+% Số lớn kèm chú thích.
+\newcommand{\bignum}[3][cblue]{{\Huge\bfseries\color{#1}#2}\par\vspace{0.2em}{\small\color{bodytext}#3}}
+% Thẻ nền nhạt.
+\newcommand{\card}[3][cblue]{%
+  \colorbox{panel}{\parbox[t]{\linewidth-2\fboxsep}{\raggedright
+    \vspace{0.3em}{\scriptsize\bfseries\color{#1}#2}\par\vspace{0.3em}\small #3}}}
+% Thẻ trên nền tối.
+\newcommand{\darkcard}[3][cblue!40]{%
+  \colorbox{navy!75!cblue}{\parbox[t]{\linewidth-2\fboxsep}{\raggedright
+    \vspace{0.3em}{\scriptsize\bfseries\color{#1}#2}\par\vspace{0.3em}\small\color{paper}#3}}}
+% Khung ghi chú.
+\newcommand{\infobox}[1]{\colorbox{panel}{\parbox{\linewidth-2\fboxsep}{\small\color{bodytext}#1}}}
+% Mục ngắn: tiêu đề đậm và một dòng giải thích.
+\newcommand{\point}[2]{\textbf{#1}\par{\small\color{bodytext}#2}\par\vspace{0.8em}}
+
+\title{Can a computer spot the P300 in one EEG trial?}
+\subtitle{Classical machine learning vs deep learning on the Nencki-Symfonia visual oddball data}
+\author{Trịnh Bình Minh, Đỗ Hoàng Long, Nguyễn Xuân Bảo, Trần Đức Trung, Trần Bùi Hà Giang}
+\date{December 2026}
+
+\begin{document}
+
+{\setbeamercolor{background canvas}{bg=navy}
+%% script-title: Title slide
+\begin{frame}[plain]
+  \vfill
+  {\scriptsize\bfseries\color{corange!60}EEG PROJECT, DECEMBER 2026}\par\vspace{1em}
+  {\color{paper}\huge\bfseries Can a computer spot the P300\\ in one EEG trial?}\par\vspace{1em}
+  {\color{paper!75}\large Classical machine learning vs deep learning\\ on the Nencki-Symfonia visual oddball data}\par
+  \vfill
+  {\color{paper!75}\small Trịnh Bình Minh, Đỗ Hoàng Long, Nguyễn Xuân Bảo, Trần Đức Trung, Trần Bùi Hà Giang}
+  \vspace{1em}
+\note{EN: Good morning. We wanted to know if a computer can pick out one brain wave, the P300, from a single EEG trial. We tried classical machine learning and deep learning on the same data, and then we checked what the models actually use. I will start with the task and the data, then go through our three questions.
+
+VI: Em chào thầy cô và các bạn. Nhóm em muốn biết máy tính có nhận ra được sóng não P300 chỉ từ một lần thử EEG hay không. Nhóm thử cả học máy cổ điển và học sâu trên cùng một bộ dữ liệu, rồi xem lại mô hình thực sự dựa vào tín hiệu nào. Em sẽ nói về bài toán và dữ liệu trước, sau đó đi qua ba câu hỏi nghiên cứu.}
+\end{frame}}
+
+\begin{frame}{Find the rare target picture in the brain signal}
+  \begin{columns}[T]
+    \column{0.31\textwidth}\card{STEP 1}{\textbf{People watch a screen}\par\vspace{0.3em}Most pictures are common (standard, 75\%). A few are rare: targets (12\%) and distractors (12\%).}
+    \column{0.31\textwidth}\card{STEP 2}{\textbf{They press a key for targets only}\par\vspace{0.3em}Right hand, one key. No key for standards or distractors.}
+    \column{0.31\textwidth}\card[corange]{STEP 3}{\textbf{The brain answers with the P300}\par\vspace{0.3em}A positive wave on the top-back of the head, about 300 to 600 ms after the picture.}
+  \end{columns}
+  \vspace{1.2em}
+  \infobox{\textbf{Why is this hard?} One trial is very noisy, every brain is a bit different, and targets are rare: about 1 target for every 6 standards.}
+\note{EN: This is the oddball task. People look at a screen. Most pictures are common, we call them standards. A few are rare: targets and distractors. People press a key only for targets. When the brain sees a rare target, it makes a positive wave called the P300, strongest on the top-back of the head, around 300 to 600 milliseconds after the picture. Brain-computer interfaces need to find this wave in one single trial. That is hard: one trial is very noisy, each person is different, and targets are rare, only one target for about six standards.
+
+VI: Đây là bài toán oddball. Người tham gia nhìn màn hình. Phần lớn hình là hình thường, gọi là standard. Một số ít là hình hiếm: target và distractor. Người tham gia chỉ bấm phím khi thấy target. Khi não thấy target, nó tạo ra một sóng dương gọi là P300, mạnh nhất ở vùng đỉnh sau của đầu, khoảng 300 đến 600 mili giây sau khi hình xuất hiện. Giao diện não máy tính cần tìm sóng này chỉ trong một lần thử. Việc này khó vì: một lần thử rất nhiễu, mỗi người một khác, và target hiếm, khoảng một target trên sáu standard.}
+\end{frame}
+
+\begin{frame}{Three research questions}
+  \begin{columns}[T]
+    \column{0.31\textwidth}\card{RQ1}{\textbf{How well can we do it?}\par\vspace{0.3em}What is the best accuracy for target vs standard in one single trial?}
+    \column{0.31\textwidth}\card{RQ2}{\textbf{Is deep learning better?}\par\vspace{0.3em}Does deep learning beat classical machine learning on this task?}
+    \column{0.31\textwidth}\card[corange]{RQ3}{\textbf{What does the model look at?}\par\vspace{0.3em}Can we read what the deep model learned? Is it the P300, or just the key press?}
+  \end{columns}
+\note{EN: We have three questions. First: how well can we classify target versus standard in a single trial? Second: is deep learning better than classical machine learning? Third: can we understand what the deep model learned, and is it really the P300, not the key press? The third question is important, because every correct target comes with a key press, and standards never do.
+
+VI: Nhóm có ba câu hỏi. Thứ nhất: phân loại target với standard trong một lần thử đạt độ chính xác tốt nhất là bao nhiêu? Thứ hai: học sâu có tốt hơn học máy cổ điển không? Thứ ba: ta có hiểu được mô hình học sâu đã học gì không, và nó có thật sự dùng P300 hay chỉ dùng tín hiệu bấm phím? Câu thứ ba quan trọng vì mọi target đúng đều đi kèm một lần bấm phím, còn standard thì không bao giờ.}
+\end{frame}
+
+\begin{frame}{Nencki-Symfonia, visual oddball (OpenNeuro ds004621)}
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \column{0.23\textwidth}\bignum{35}{people kept (of 42; 7 removed by fixed rules)}
+    \column{0.23\textwidth}\bignum{20,600}{clean trials, correct answers only}
+    \column{0.23\textwidth}\bignum{127}{EEG channels, recorded at 1000 Hz}
+    \column{0.23\textwidth}\bignum[corange]{6 : 1}{standards for each target}
+  \end{columns}
+  \vspace{2em}
+  \infobox{Always guessing ``standard'' already gives 86\% accuracy. So we use \textbf{balanced accuracy} and \textbf{AUC}, where chance is 0.5.}
+\note{EN: We used a public dataset, Nencki-Symfonia. It has 42 healthy adults. We removed 3 people who did not understand the task and 4 people with too many noisy trials. So we kept 35 people and 20,600 clean trials, only trials with a correct answer. EEG has 127 channels. There are about 6 standards for each target. This means a model that always says standard is already 86 percent accurate. That is why we use balanced accuracy and AUC. For both, 0.5 means guessing.
+
+VI: Nhóm dùng bộ dữ liệu công khai Nencki-Symfonia, gồm 42 người trưởng thành khỏe mạnh. Nhóm loại 3 người không hiểu đúng nhiệm vụ và 4 người có quá nhiều lần thử bị nhiễu. Còn lại 35 người và 20.600 lần thử sạch, chỉ lấy lần thử trả lời đúng. EEG có 127 kênh. Cứ một target thì có khoảng 6 standard. Nghĩa là một mô hình luôn đoán standard đã đúng 86 phần trăm. Vì vậy nhóm dùng balanced accuracy và AUC; với cả hai chỉ số, 0,5 là mức đoán ngẫu nhiên.}
+\end{frame}
+
+\begin{frame}{One fixed pipeline for every model}
+  \bigfig{F1_pipeline.pdf}{\textbf{Clean}: 0.1 to 40 Hz, ICA removes blinks and muscle noise. \textbf{Cut}: 200 ms before to 800 ms after the picture. \textbf{Then}: same splits and scores for all models; main rules fixed in advance.}
+\note{EN: This is our pipeline. First we clean the signal: we keep frequencies from 0.1 to 40 hertz, and we use ICA to remove eye blinks and muscle noise. Then we cut the signal into trials, from 200 milliseconds before the picture to 800 milliseconds after. Every model gets the same data, the same splits and the same scores. The main choices were written in a protocol before we trained any model. Things we added later, like EEG-Inception and the extra checks near the end, are marked as added later.
+
+VI: Đây là quy trình của nhóm. Đầu tiên làm sạch tín hiệu: giữ tần số từ 0,1 đến 40 hertz, dùng ICA để loại nhiễu do chớp mắt và cơ. Sau đó cắt tín hiệu thành từng lần thử, từ 200 mili giây trước khi hình xuất hiện đến 800 mili giây sau. Mọi mô hình dùng chung dữ liệu, chung cách chia và chung chỉ số đánh giá. Các lựa chọn chính được ghi vào protocol trước khi huấn luyện mô hình nào. Những gì thêm sau, như EEG-Inception và các kiểm tra ở cuối bài, đều được ghi rõ là thêm sau.}
+\end{frame}
+
+\begin{frame}{Targets make a big wave; standards do not}
+  \begin{columns}[c]
+    \column{0.58\textwidth}\fig[width=\linewidth,height=0.74\textheight,keepaspectratio]{F2_erp_topomap.pdf}
+    \column{0.38\textwidth}
+      \bignum[corange]{484 ms}{Target peak at Pz, 9.5 µV (average of 35 people)}\par\vspace{1em}
+      \bignum{8.6 µV}{Target minus standard at 500 ms}\par\vspace{1em}
+      \point{Distractors}{A smaller wave that comes a bit later (504 ms)}
+  \end{columns}
+\note{EN: Before any model, we looked at the average brain response. At the Pz channel, on the top-back of the head, targets make a big positive wave. It peaks at 484 milliseconds, about 9.5 microvolts. Standards stay almost flat. The scalp maps show the wave is strongest at the centre-back of the head. This is the classic P300. Distractors also make a wave, but it is smaller and a bit later. So the wave is clearly there in the average. Whether a model can see it in one trial is what the rest of this talk is about.
+
+VI: Trước khi dùng mô hình, nhóm xem phản ứng não trung bình. Tại kênh Pz, ở đỉnh sau của đầu, target tạo ra một sóng dương lớn, đạt đỉnh ở 484 mili giây, khoảng 9,5 microvolt. Standard gần như phẳng. Bản đồ da đầu cho thấy sóng mạnh nhất ở vùng giữa phía sau. Đây chính là P300 kinh điển. Distractor cũng tạo sóng nhưng nhỏ hơn và đến muộn hơn một chút. Như vậy trong tín hiệu trung bình thì sóng này rất rõ. Phần còn lại của bài là xem mô hình có thấy được nó trong từng lần thử riêng lẻ không.}
+\end{frame}
+
+\begin{frame}{Two classical models vs two deep networks}
+  \begin{columns}[T]
+    \column{0.48\textwidth}\card{CLASSICAL MACHINE LEARNING}{\textbf{We choose the features by hand}
+      \begin{itemize}
+        \item \textbf{LDA}: average voltage in 50 ms windows, then a simple linear model
+        \item \textbf{xDAWN + Riemann}: spatial filters that boost the P300, then a linear model
+      \end{itemize}}
+    \column{0.48\textwidth}\card[corange]{DEEP LEARNING}{\textbf{The network learns its own features}
+      \begin{itemize}
+        \item \textbf{EEGNet}: small network, 3,258 weights
+        \item \textbf{ShallowConvNet}: larger, 204,402 weights
+        \item \textbf{EEG-Inception}: added later, extra check only
+      \end{itemize}}
+  \end{columns}
+  \vspace{1.2em}
+  \infobox{No model was tuned. Each model only sees the training data of each split.}
+\note{EN: We compare two families. Classical models use features we design by hand. LDA takes the average voltage in small 50 millisecond windows and draws a straight line between the classes. xDAWN uses spatial filters that make the P300 stronger, then a linear model. Deep learning models learn their own features from the raw signal. EEGNet is small, about three thousand weights. ShallowConvNet is much bigger. EEG-Inception was added after the main results, so we only use it as an extra check. We did not tune any settings, so no model got extra help.
+
+VI: Nhóm so sánh hai họ mô hình. Mô hình cổ điển dùng đặc trưng do người thiết kế. LDA lấy điện thế trung bình trong các cửa sổ nhỏ 50 mili giây rồi vẽ một đường thẳng chia hai lớp. xDAWN dùng bộ lọc không gian để làm P300 nổi rõ hơn, sau đó dùng mô hình tuyến tính. Mô hình học sâu tự học đặc trưng từ tín hiệu thô. EEGNet nhỏ, khoảng ba nghìn trọng số. ShallowConvNet lớn hơn nhiều. EEG-Inception được thêm sau khi có kết quả chính, nên chỉ dùng để kiểm tra thêm. Nhóm không tinh chỉnh tham số cho mô hình nào, nên không mô hình nào được ưu ái.}
+\end{frame}
+
+\begin{frame}{Two settings, two time windows}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \card{SETTING 1}{\textbf{Within a person}\par Train and test on the same person. The recording is cut into 5 blocks in time order; no shuffling.}\par\vspace{0.6em}
+      \card[corange]{WINDOW A}{\textbf{Full: 0 to 800 ms}\par The whole trial, with the full P300.}
+    \column{0.48\textwidth}
+      \card{SETTING 2}{\textbf{Across people}\par Test on people the model has never seen. 35 people in 5 fixed groups.}\par\vspace{0.6em}
+      \card[corange]{WINDOW B}{\textbf{Early: 0 to 450 ms}\par Cuts off most key presses (median reaction time 525 ms), but not all. See Check 3.}
+  \end{columns}
+  \vspace{1em}
+  \infobox{Statistics: one score per person, Wilcoxon test, Holm correction for 4 comparisons.}
+\note{EN: We test in two settings. Within a person: we train and test on the same person, using blocks in time order, so the test data always comes from a different part of the recording. Across people: we test on people the model has never seen. This is closer to a real product. We also use two time windows. The full window is the whole trial. The early window stops at 450 milliseconds, before most key presses, to reduce the effect of the hand movement. It does not remove it fully, and I come back to that in Check 3. For statistics, each person gives one score, and we compare models with the Wilcoxon test and Holm correction.
+
+VI: Nhóm kiểm tra theo hai cách. Trong cùng một người: huấn luyện và kiểm tra trên cùng một người, chia theo khối thời gian, nên dữ liệu kiểm tra luôn ở một đoạn khác của bản ghi. Giữa các người: kiểm tra trên người mà mô hình chưa từng thấy, gần với ứng dụng thật hơn. Nhóm cũng dùng hai cửa sổ thời gian. Cửa sổ full là toàn bộ lần thử. Cửa sổ early dừng ở 450 mili giây, trước phần lớn các lần bấm phím, để giảm ảnh hưởng của cử động tay. Nó không loại được hết, em sẽ quay lại điểm này ở phần Check 3. Về thống kê, mỗi người cho một điểm, và nhóm so sánh mô hình bằng kiểm định Wilcoxon có hiệu chỉnh Holm.}
+\end{frame}
+
+\begin{frame}{RQ1: Very well, about 95\% balanced accuracy}
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \column{0.31\textwidth}\bignum{0.949}{Within a person, full window (xDAWN). AUC 0.995.}
+    \column{0.31\textwidth}\bignum[corange]{0.924}{New, unseen people, full window (EEGNet). AUC 0.979.}
+    \column{0.31\textwidth}\bignum[bodytext]{0.87 / 0.83}{Early window, within / across. Lower, but far above chance (0.5).}
+  \end{columns}
+  \vspace{2em}
+  \infobox{All 20 combinations of model, setting and window are above chance.}
+\note{EN: Question one: how well can we do it? The answer is: very well. Within a person, the best model is xDAWN, with a median balanced accuracy of 0.949. For new people the model has never seen, the best is EEGNet, with 0.924. The early window is harder, because it cuts off part of the P300. Scores drop to about 0.87 and 0.83, but they are still far above 0.5.
+
+VI: Câu hỏi một: làm tốt được đến đâu? Câu trả lời là rất tốt. Trong cùng một người, mô hình tốt nhất là xDAWN, balanced accuracy trung vị 0,949. Với người mới mà mô hình chưa từng thấy, tốt nhất là EEGNet, đạt 0,924. Cửa sổ early khó hơn vì cắt mất một phần P300; điểm giảm còn khoảng 0,87 và 0,83, nhưng vẫn cao hơn nhiều so với 0,5.}
+\end{frame}
+
+\begin{frame}{RQ1: Every person, every model}
+  \bigfig{slides/S3_balanced_accuracy.pdf}{Each dot is one person (N = 35). Blue: classical models, orange: deep learning. Dashed line: chance (0.5).}
+\note{EN: Each dot is one person. The first two panels are within a person, with the full and the early window. The last two are across people, with the same two windows. The dashed line is chance, and nearly every dot is well above it. The spread is large, though. Some people are easy and some are hard. ShallowConvNet in the early window is the worst case, with a few people close to chance.
+
+VI: Mỗi chấm là một người. Hai ô đầu là trong cùng một người, với cửa sổ full và early. Hai ô sau là giữa các người, cũng với hai cửa sổ đó. Đường nét đứt là mức ngẫu nhiên, và gần như chấm nào cũng nằm cao hơn hẳn. Tuy vậy độ phân tán khá lớn: có người rất dễ, có người khó. Tệ nhất là ShallowConvNet ở cửa sổ early, có vài người gần mức ngẫu nhiên.}
+\end{frame}
+
+\begin{frame}{RQ2: Deep learning wins only on new people}
+  \vspace{0.5em}
+  \begin{tabularx}{\linewidth}{Xccc}
+    \toprule
+    \textbf{Full window, balanced accuracy} & \textbf{xDAWN} & \textbf{EEGNet} & \textbf{$p$ (Holm)} \\
+    \midrule
+    Within a person & 0.949 & 0.941 & 0.74 \\
+    Across people & 0.872 & \alert{\textbf{0.924}} & \alert{\textbf{0.0002}} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{1.5em}
+  \begin{columns}[T]
+    \column{0.48\textwidth}\card{WITHIN A PERSON: NO DIFFERENCE}{Only about 430 trials to learn from. A simple model is enough.}
+    \column{0.48\textwidth}\card[corange]{ACROSS PEOPLE: EEGNET BETTER}{Learns from about 14,500 trials of 28 people. Better for 28 of 35 people.}
+  \end{columns}
+\note{EN: Question two: is deep learning better? We compare the best classical model, xDAWN, with the best deep model, EEGNet. Within a person, there is no real difference: 0.949 versus 0.941. With only about 430 trials per person, a simple model is enough. But across people, EEGNet is clearly better: 0.924 versus 0.872. Here it learns from about 14,500 trials, and what it learns transfers better to a new person. So deep learning helps when we pool data from many people. EEG-Inception, our extra model, shows the same pattern.
+
+VI: Câu hỏi hai: học sâu có tốt hơn không? Nhóm so sánh mô hình cổ điển tốt nhất là xDAWN với mô hình học sâu tốt nhất là EEGNet. Trong cùng một người, hai mô hình gần như bằng nhau: 0,949 so với 0,941. Với chỉ khoảng 430 lần thử mỗi người, mô hình đơn giản là đủ. Nhưng giữa các người, EEGNet tốt hơn rõ rệt: 0,924 so với 0,872. Lúc này nó học từ khoảng 14.500 lần thử, nên những gì nó học được dùng tốt hơn cho người mới. Vậy học sâu có lợi khi gộp dữ liệu của nhiều người. Mô hình bổ sung EEG-Inception cũng cho kết quả tương tự.}
+\end{frame}
+
+\begin{frame}{RQ2: Person by person}
+  \bigfig{slides/S4_paired_classical_vs_dl.pdf}{Each line is one person: orange if EEGNet scores higher, grey if not. Dark line: medians.}
+\note{EN: Here is the same comparison, one line per person. A line is orange when EEGNet beats xDAWN for that person. Within a person there is no clear direction: some lines go up, some go down. Across people with the full window, most lines go up. EEGNet is better for 28 of the 35 people.
+
+VI: Đây vẫn là phép so sánh đó nhưng vẽ theo từng người, mỗi người một đường. Đường màu cam nghĩa là với người đó EEGNet hơn xDAWN. Trong cùng một người thì không có xu hướng rõ: đường lên, đường xuống. Giữa các người với cửa sổ full thì phần lớn đường đi lên, EEGNet tốt hơn ở 28 trên 35 người.}
+\end{frame}
+
+\begin{frame}{RQ3: EEGNet mostly looks at the P300}
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \column{0.31\textwidth}\card[corange]{WHEN?}{Importance peaks at \textbf{495 ms}, before the median key press (536 ms).}
+    \column{0.31\textwidth}\card{WHERE?}{Top-back of the head (P300 area) gets more weight than the left motor area after 450 ms (1.20 vs 1.05).}
+    \column{0.31\textwidth}\card{SAME AS CLASSICAL}{EEGNet's best filters look like the P300 map ($r$ = 0.61 to 0.91). The LDA pattern shows the same.}
+  \end{columns}
+\note{EN: Question three: what does the model look at? We used Integrated Gradients. It tells us how much each channel and each time point pushed the model toward "target". The importance peaks at 495 milliseconds, before the median key press. In space, the P300 area on the top-back of the head is more important than the left motor area, which controls the right hand. We also looked at EEGNet’s spatial filters: the most important ones look like the P300 map. And the simple LDA model shows the same picture. So we can read what the deep model learned, and most of it is the P300.
+
+VI: Câu hỏi ba: mô hình nhìn vào đâu? Nhóm dùng Integrated Gradients. Phương pháp này cho biết mỗi kênh và mỗi thời điểm đẩy mô hình về phía "target" bao nhiêu. Mức quan trọng đạt đỉnh ở 495 mili giây, trước thời điểm bấm phím trung vị. Về vị trí, vùng P300 ở đỉnh sau của đầu quan trọng hơn vùng vận động bên trái, là vùng điều khiển tay phải. Nhóm cũng xem các bộ lọc không gian của EEGNet: bộ lọc quan trọng nhất có hình giống bản đồ P300. Mô hình LDA đơn giản cũng cho hình ảnh tương tự. Vậy ta đọc được mô hình học sâu đã học gì, và phần lớn là P300.}
+\end{frame}
+
+\begin{frame}{RQ3: When each brain area matters}
+  \bigfig{slides/S5b_ig_timecourse.pdf}{EEGNet, across people, full window. Importance per channel (Integrated Gradients), mean and SEM over 35 people.}
+\note{EN: This plot shows when each area matters. Orange is the P300 area, blue is the left motor area, which moves the right hand, and grey is the average channel. Before 450 milliseconds the motor area is about as important as the P300 area, and sometimes more. The small bump around 200 milliseconds is too early to be the key press; it may be an early visual or central response. The rise from about 300 milliseconds fits the brain getting ready to press. After 450 milliseconds the P300 area takes the lead and stays ahead, even after the median key press. So the late part is mostly P300, but the motor part is real. That is why we ran the checks on the next slides.
+
+VI: Hình này cho thấy mỗi vùng quan trọng vào lúc nào. Màu cam là vùng P300, màu xanh là vùng vận động bên trái, vùng điều khiển tay phải, còn màu xám là kênh trung bình. Trước 450 mili giây, vùng vận động quan trọng ngang vùng P300, có lúc còn hơn. Đỉnh nhỏ quanh 200 mili giây thì quá sớm để là bấm phím, có thể là một đáp ứng thị giác hoặc vùng trung tâm sớm. Phần tăng từ khoảng 300 mili giây thì hợp với việc não chuẩn bị bấm phím. Sau 450 mili giây, vùng P300 vượt lên và giữ vị trí đó, kể cả sau thời điểm bấm phím trung vị. Vậy phần muộn chủ yếu là P300, nhưng phần vận động là có thật. Vì thế nhóm làm thêm các kiểm tra ở các slide sau.}
+\end{frame}
+
+\begin{frame}{Check 1: Is there data leakage?}
+  \begin{columns}[T]
+    \column{0.48\textwidth}\card{HOW WE KEPT TEST DATA APART}{\begin{itemize}
+        \item Within a person: 5 blocks in time order, never shuffled. A 20 s gap at each block edge changes balanced accuracy by only 0.003.
+        \item Across people: a person is fully in training or fully in test.
+        \item Scaling, xDAWN filters, classifiers and networks: fitted on training data only.
+      \end{itemize}}
+    \column{0.48\textwidth}\card[corange]{NEGATIVE CONTROLS (SHOULD BE 0.5)}{\begin{itemize}
+        \item Only the 200 ms before the picture: AUC \textbf{0.508}
+        \item Shuffled training labels: AUC \textbf{0.492} (LDA), balanced accuracy \textbf{0.504} (xDAWN)
+      \end{itemize}}
+  \end{columns}
+  \vspace{1em}
+  \infobox{\textbf{Weak point:} filtering and ICA used each whole recording (no labels). The controls show no leak, but a real-time BCI would have to run these steps on past data only.}
+\note{EN: First check: did any test information leak into training? Within a person, we split each recording into five blocks in time order and never shuffled, so neighbouring trials cannot end up on both sides. Leaving a 20 second gap at each block edge changed the result by only 0.003. Across people, a person is either fully in training or fully in test. Every learned step, including scaling and the xDAWN filters, was fitted on training data only. Then we ran two negative controls. Using only the 200 milliseconds before the picture, where there is no information yet, gives AUC 0.508. Shuffling the training labels gives 0.492. Both are at chance, as they should be. One weak point: filtering and ICA used each whole recording. They never saw labels, and the controls show no leak, but a real-time system would have to do these steps on past data only.
+
+VI: Kiểm tra thứ nhất: thông tin của tập kiểm tra có lọt vào lúc huấn luyện không? Trong cùng một người, mỗi bản ghi được chia thành năm khối theo thứ tự thời gian, không xáo trộn, nên các trial nằm cạnh nhau không thể rơi vào cả hai phía. Chừa thêm 20 giây ở mỗi ranh giới khối chỉ làm kết quả đổi 0,003. Giữa các người, mỗi người hoặc nằm hẳn trong tập huấn luyện, hoặc nằm hẳn trong tập kiểm tra. Mọi bước có học, kể cả chuẩn hoá và bộ lọc xDAWN, chỉ được fit trên dữ liệu huấn luyện. Nhóm còn chạy hai phép đối chứng âm. Chỉ dùng 200 mili giây trước khi hình xuất hiện, lúc chưa có thông tin gì, cho AUC 0,508. Xáo nhãn huấn luyện cho 0,492. Cả hai đều ở mức ngẫu nhiên, đúng như mong đợi. Điểm yếu còn lại: bước lọc và ICA dùng toàn bộ bản ghi. Chúng không dùng nhãn và các phép đối chứng không thấy rò rỉ, nhưng một hệ thống chạy thời gian thực sẽ phải làm các bước này chỉ trên dữ liệu quá khứ.}
+\end{frame}
+
+\begin{frame}{Check 2: Are the models overfitting?}
+  \small
+  \begin{tabularx}{\linewidth}{Xlccc}
+    \toprule
+    \textbf{Model (balanced accuracy, median)} & \textbf{Setting, window} & \textbf{Train} & \textbf{Test} & \textbf{Gap} \\
+    \midrule
+    LDA & within, early & 0.999 & 0.849 & 0.149 \\
+    xDAWN & within, early & 0.998 & 0.873 & 0.119 \\
+    xDAWN, 2 filters, $C$ = 0.1 (added later) & within, early & 0.968 & 0.897 & 0.074 \\
+    EEGNet & within, early & 0.970 & 0.875 & 0.086 \\
+    xDAWN & across, full & 0.926 & 0.872 & 0.055 \\
+    EEGNet & across, full & 0.964 & 0.924 & 0.039 \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{1em}
+  \infobox{Every reported score is on held-out data, so overfitting can only lower our numbers, not inflate them. The biggest gap is within a person in the early window: few trials, many features. Stronger regularisation helps xDAWN there, but we chose it after seeing the results, so the main comparison is unchanged.}
+\note{EN: Second check: overfitting. Every score we report comes from data the model never trained on, so overfitting cannot make our numbers look better. It can only make them lower. The table shows training and test scores. Within a person in the early window, the classical models learn the training data almost perfectly, 0.998 for xDAWN, but reach 0.873 on test. That is the biggest gap, because there are few trials and many features. EEGNet has a smaller gap there. With two xDAWN filters and stronger regularisation, the gap shrinks to 0.074 and the test score rises to 0.897. We chose that setting after seeing the results, so we keep it out of the main comparison. Across people the gaps are smaller, about 0.04 to 0.06.
+
+VI: Kiểm tra thứ hai: overfitting. Mọi điểm nhóm báo cáo đều tính trên dữ liệu mà mô hình chưa từng học, nên overfitting không thể làm kết quả đẹp hơn, nó chỉ có thể làm điểm thấp đi. Bảng cho thấy điểm trên tập huấn luyện và tập kiểm tra. Trong cùng một người với cửa sổ early, mô hình cổ điển học thuộc gần như hoàn toàn dữ liệu huấn luyện, xDAWN đạt 0,998, nhưng trên tập kiểm tra chỉ còn 0,873. Đây là khoảng cách lớn nhất, vì ít trial mà nhiều đặc trưng. EEGNet có khoảng cách nhỏ hơn. Khi dùng 2 bộ lọc xDAWN và điều chuẩn mạnh hơn, khoảng cách giảm còn 0,074 và điểm kiểm tra tăng lên 0,897. Thiết lập này được chọn sau khi đã thấy kết quả, nên nhóm không đưa vào phép so sánh chính. Giữa các người, khoảng cách nhỏ hơn, khoảng 0,04 đến 0,06.}
+\end{frame}
+
+\begin{frame}{Check 3: The early window does not remove the key press}
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \column{0.31\textwidth}\bignum[corange]{21.6\%}{of targets (534 of 2,477) were already pressed by 450 ms}
+    \column{0.31\textwidth}\bignum[corange]{$-$1.53 µV}{motor preparation (C3 minus C4, target minus distractor) at 350 to 450 ms}
+    \column{0.31\textwidth}\bignum[corange]{0.964}{early-window AUC for fast presses, vs 0.939 for slow ones (higher for 31 of 35 people)}
+  \end{columns}
+  \vspace{1.5em}
+  \infobox{\textbf{Why not cut earlier?} At 0 to 250 ms the P300 is gone too: LDA drops to 0.61 balanced accuracy. The early window only \emph{reduces} the key-press signal, so we also need tests that do not depend on the window.}
+\note{EN: Third check, and the most important one: does the early window remove the key press? Our answer is no, it only reduces it. About one target in five, 534 of 2,477, was already pressed by 450 milliseconds. The brain also prepares the movement before the press: the left-right difference over the motor cortex is already minus 1.5 microvolts between 350 and 450 milliseconds. And in the early window, targets with fast presses are decoded a bit better than targets with slow presses, 0.964 against 0.939. That last result is partly ambiguous, because the P300 also comes earlier on fast trials. We also cannot simply cut the window earlier: at 0 to 250 milliseconds the P300 is gone too, and LDA drops to 0.61. So we need tests that do not depend on the window.
+
+VI: Kiểm tra thứ ba, cũng là quan trọng nhất: cửa sổ early có loại được việc bấm phím không? Câu trả lời của nhóm là không, nó chỉ làm giảm đi. Khoảng một phần năm số target, 534 trên 2.477, đã được bấm trước 450 mili giây. Não còn chuẩn bị cử động trước lúc bấm: chênh lệch trái phải trên vỏ não vận động đã ở mức âm 1,5 microvolt trong khoảng 350 đến 450 mili giây. Và trong cửa sổ early, target bấm nhanh được giải mã tốt hơn một chút so với target bấm chậm, 0,964 so với 0,939. Kết quả cuối này chưa hoàn toàn rõ, vì khi bấm nhanh thì P300 cũng đến sớm hơn. Nhóm cũng không thể cắt cửa sổ sớm hơn nữa: ở 0 đến 250 mili giây thì P300 cũng mất, LDA rơi xuống 0,61. Vì vậy cần các phép kiểm tra không phụ thuộc vào cửa sổ.}
+\end{frame}
+
+\begin{frame}{Check 3: Tests that do not depend on the window}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}cc}
+    \toprule
+    \textbf{Test (LDA, within a person, AUC)} & \textbf{What it tells us} & \textbf{Full} & \textbf{Early} \\
+    \midrule
+    Normal model, target vs standard & Reference & 0.984 & 0.949 \\
+    Train on distractor vs standard (no key press ever) & The key press is not needed & 0.944 & 0.912 \\
+    Average each left channel with its right partner & Lateralised hand signal removed (midline activity stays) & 0.979 & 0.949 \\
+    Only 35 back-of-head channels, presses at 600 ms or later & Most motor channels and fast presses removed & 0.968 & 0.892 \\
+    Lateralised channels only, target vs distractor & The motor signal is real & 0.748 & 0.612 \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{1em}
+  \infobox{\textbf{Our reading:} the P300 carries most of the decision; the key press adds at most about 0.03 AUC on top. This does not prove the trained model ignores the key press. Only a task without a press (silent counting) can settle it.}
+\note{EN: These tests do not depend on the window. First, a model trained on distractors versus standards has never seen a key press, yet it finds targets with AUC 0.944, against 0.984 for the normal model. Second, averaging each left channel with its right partner removes the lateralised hand signal, and the score barely moves, 0.979. This test keeps activity on the midline, so it does not remove every kind of motor preparation. Third, with only 35 channels at the back of the head and only presses at 600 milliseconds or later, the score is still 0.968, and 0.892 in the early window. Fourth, the opposite test: lateralised channels alone can separate targets from distractors, 0.748, so the motor signal is real. Our reading: the P300 carries most of the decision, and the key press adds at most about 0.03 AUC on top. That does not prove the trained model ignores the key press. Only a task without a press, like silent counting, can fully settle this.
+
+VI: Các phép kiểm tra này không phụ thuộc vào cửa sổ. Một, mô hình huấn luyện với distractor và standard chưa từng thấy lần bấm phím nào, vậy mà vẫn tìm được target với AUC 0,944, so với 0,984 của mô hình bình thường. Hai, lấy trung bình mỗi kênh trái với kênh đối xứng bên phải sẽ bỏ phần tín hiệu tay lệch bên, và điểm gần như không đổi, 0,979. Phép này vẫn giữ hoạt động ở đường giữa, nên không bỏ được mọi dạng chuẩn bị vận động. Ba, chỉ giữ 35 kênh phía sau đầu và chỉ lấy các lần bấm từ 600 mili giây trở lên, điểm vẫn đạt 0,968, và 0,892 ở cửa sổ early. Bốn, phép ngược lại: riêng các kênh lệch bên vẫn tách được target với distractor, 0,748, nên tín hiệu vận động là có thật. Nhóm hiểu như sau: P300 quyết định phần lớn, còn bấm phím góp thêm tối đa khoảng 0,03 AUC. Điều này không chứng minh mô hình đã huấn luyện bỏ qua tín hiệu bấm phím. Chỉ một nhiệm vụ không bấm phím, như đếm thầm, mới trả lời dứt điểm được.}
+\end{frame}
+
+\begin{frame}{What this study cannot tell us yet}
+  \begin{columns}[T]
+    \column{0.48\textwidth}\card{LIMITS}{\begin{itemize}
+        \item One dataset and one task only
+        \item Correct trials only, so ``target'' always means ``key press''; the early window does not fix this
+        \item No model was tuned
+        \item EEG-Inception was added after the main results
+        \item ICA saw the whole recording (without labels)
+      \end{itemize}}
+    \column{0.48\textwidth}\card[corange]{NEXT STEPS}{\begin{itemize}
+        \item A silent-counting task, with no key press at all
+        \item Adapt the model to each new person (re-centring, fine-tuning)
+        \item Fix these settings in advance, then test
+      \end{itemize}}
+  \end{columns}
+\note{EN: Our study has some limits. We used only one dataset and one task. We kept only correct trials, so a target always comes with a key press; we cannot fully separate the two. We did not tune the models. EEG-Inception was added later, so it is only an extra check. And ICA was fitted on the whole recording, without labels. If we did it again, we would use a task where people count the targets silently and never press a key. We would also like to adapt the model to each new person, for example by re-centring the data or fine-tuning the network, and to fix those settings before testing.
+
+VI: Nghiên cứu có một số hạn chế. Nhóm chỉ dùng một bộ dữ liệu và một nhiệm vụ. Nhóm chỉ giữ lần thử đúng, nên target luôn đi kèm bấm phím; ta không tách hoàn toàn được hai thứ này. Nhóm không tinh chỉnh mô hình. EEG-Inception được thêm sau, nên chỉ là kiểm tra bổ sung. ICA được tính trên toàn bộ bản ghi, tuy không dùng nhãn. Nếu làm lại, nhóm sẽ dùng nhiệm vụ đếm thầm số target, người tham gia không bấm phím. Nhóm cũng muốn điều chỉnh mô hình cho từng người mới, ví dụ căn chỉnh lại dữ liệu hoặc tinh chỉnh mạng, và cố định các thiết lập đó trước khi kiểm tra.}
+\end{frame}
+
+{\setbeamercolor{background canvas}{bg=navy}
+\setbeamercolor{frametitle}{fg=paper}
+\begin{frame}{Answers to the three questions}
+  {\Large\color{paper} Deep learning helps when many people are pooled,\\ and what it learns is mostly the P300.}\par\vspace{1.5em}
+  \normalsize
+  \begin{columns}[T]
+    \column{0.31\textwidth}\darkcard{RQ1}{\textbf{Yes, it works}\par\vspace{0.3em}0.949 within a person, 0.924 for new people.}
+    \column{0.31\textwidth}\darkcard{RQ2}{\textbf{Deep learning: only across people}\par\vspace{0.3em}Same as classical within a person; better for new people.}
+    \column{0.31\textwidth}\darkcard[corange!60]{RQ3}{\textbf{Readable, mostly P300}\par\vspace{0.3em}Key press adds a small part; the early window does not remove it fully.}
+  \end{columns}
+\note{EN: To sum up. Question one: yes, we can find targets in single trials very well, about 0.95 within a person and 0.92 for new people. Question two: deep learning is not better within one person, but it is clearly better when we train on many people and test on someone new. Question three: we can read what the deep model learned. It mostly uses the P300, the same thing the classical model uses. The key press adds a small part, and the early window alone does not remove it.
+
+VI: Tóm lại. Câu một: có, ta tìm được target trong từng lần thử rất tốt, khoảng 0,95 trong cùng một người và 0,92 với người mới. Câu hai: học sâu không tốt hơn khi làm trong một người, nhưng tốt hơn rõ rệt khi huấn luyện trên nhiều người và kiểm tra trên người mới. Câu ba: ta đọc hiểu được mô hình học sâu đã học gì. Nó chủ yếu dùng P300, giống mô hình cổ điển. Tín hiệu bấm phím đóng góp một phần nhỏ, và chỉ dùng cửa sổ early thì chưa loại bỏ hết.}
+\end{frame}}
+
+\begin{frame}{Five roles, equal shares}
+  \small
+  \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}Xr}
+    \toprule
+    \textbf{Member} & \textbf{Role} & \textbf{Main work} & \textbf{Share} \\
+    \midrule
+    Trịnh Bình Minh & R1 Project lead, explainability & Protocol, model explanation, key-press checks, report & 20\% \\
+    Đỗ Hoàng Long & R2 Preprocessing & Cleaning all 42 people, quality control, data release v2 & 20\% \\
+    Nguyễn Xuân Bảo & R3 ERP and figures & Average brain waves, scalp maps, P300 peaks & 20\% \\
+    Trần Đức Trung & R4 Classical ML & LDA and xDAWN, statistics for RQ2, extra checks & 20\% \\
+    Trần Bùi Hà Giang & R5 Deep learning & EEGNet and ShallowConvNet, training code & 20\% \\
+    \bottomrule
+  \end{tabularx}
+\note{EN: Our team had five roles, one owner each. I was project lead and worked on explaining the models. Long cleaned the data. Bảo made the brain wave figures. Trung built the classical models and the statistics. Giang built the deep learning models. Every task is recorded in our contribution log, and we agreed on equal shares of 20 percent each.
+
+VI: Nhóm có năm vai trò, mỗi vai một người phụ trách. Em là trưởng nhóm và phụ trách giải thích mô hình. Long làm sạch dữ liệu. Bảo làm các hình sóng não. Trung xây dựng mô hình cổ điển và phần thống kê. Giang xây dựng mô hình học sâu. Mọi công việc đều được ghi trong nhật ký đóng góp, và cả nhóm thống nhất chia đều, mỗi người 20 phần trăm.}
+\end{frame}
+
+{\setbeamercolor{background canvas}{bg=navy}
+%% script-title: Thank you
+\begin{frame}[plain]
+  \vfill
+  {\color{paper}\Huge\bfseries Thank you. Questions?}\par\vspace{1em}
+  {\color{paper!75}Data: Nencki-Symfonia, OpenNeuro ds004621. Code and protocol in our project repository.}
+  \vfill
+\note{EN: Thank you for listening. We are happy to take your questions.
+
+VI: Cảm ơn thầy cô và các bạn đã lắng nghe. Nhóm em sẵn sàng trả lời câu hỏi.}
+\end{frame}}
+
+\end{document}
