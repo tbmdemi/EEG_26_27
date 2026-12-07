@@ -1,5 +1,9 @@
-% Mục 6. Một đoạn, trả lời trực tiếp RQ1 đến RQ3.
+% Mục 6. Trả lời trực tiếp RQ1 đến RQ3.
 \section{Conclusion}
 \label{ch:conclusion}
 
-Single-trial classification of targets versus standards is highly accurate (RQ1): median balanced accuracy 0.949 within participants (\code{xdawn_rg}) and 0.924 for unseen participants (EEGNet). Deep learning did not outperform the classical pipeline within participants, but was significantly better across participants (RQ2); the later-added EEG-Inception confirmed this pattern (0.929 for unseen participants). The features learned by EEGNet are interpretable (RQ3): they reproduce the centro-parietal P3b, with a smaller contribution from motor preparation before the button press that an early time window alone does not remove; a decoder that never saw a response still detected targets with a median AUC of 0.944.
+\begin{itemize}
+  \item \textbf{RQ1.} Single-trial classification of targets versus standards is highly accurate: median balanced accuracy 0.949 within participants (\code{xdawn_rg}) and 0.924 for unseen participants (EEGNet).
+  \item \textbf{RQ2.} Deep learning did not outperform the classical pipeline within participants, but it was significantly better across participants. The later-added EEG-Inception showed the same pattern (0.929 for unseen participants).
+  \item \textbf{RQ3.} The features learned by EEGNet can be interpreted. They reproduce the centro-parietal P3b, with a smaller contribution from motor preparation before the button press that an early time window alone does not remove. A decoder that never saw a response still detected targets with a median AUC of 0.944.
+\end{itemize}

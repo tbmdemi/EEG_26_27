@@ -1,5 +1,9 @@
-% Mục 6 (bản tiếng Việt). Một đoạn, trả lời trực tiếp RQ1 đến RQ3.
+% Mục 6 (bản tiếng Việt). Trả lời trực tiếp RQ1 đến RQ3.
 \section{Kết luận}
 \label{ch:conclusion}
 
-Phân loại single-trial target với standard đạt độ chính xác cao (RQ1): trung vị độ chính xác cân bằng 0.949 trong từng người (\code{xdawn_rg}) và 0.924 với người chưa gặp (EEGNet). Học sâu không vượt pipeline cổ điển trong từng người, nhưng tốt hơn có ý nghĩa thống kê giữa người (RQ2); EEG-Inception, thêm sau, xác nhận cùng xu hướng (0.929 với người chưa gặp). Các đặc trưng EEGNet học được có thể giải thích (RQ3): chúng tái hiện P3b vùng trung tâm-đỉnh, kèm một phần nhỏ hơn từ chuẩn bị vận động trước khi nhấn phím mà riêng cửa sổ thời gian sớm không loại bỏ được; một bộ giải mã chưa từng thấy phản hồi vẫn phát hiện target với trung vị AUC 0.944.
+\begin{itemize}
+  \item \textbf{RQ1.} Phân loại single-trial target với standard đạt độ chính xác cao: trung vị độ chính xác cân bằng 0.949 trong từng người (\code{xdawn_rg}) và 0.924 với người chưa gặp (EEGNet).
+  \item \textbf{RQ2.} Học sâu không vượt pipeline cổ điển trong từng người, nhưng tốt hơn có ý nghĩa thống kê giữa người. EEG-Inception, thêm sau, cho cùng xu hướng (0.929 với người chưa gặp).
+  \item \textbf{RQ3.} Các đặc trưng EEGNet học được có thể giải thích. Chúng tái hiện P3b vùng trung tâm-đỉnh, kèm một phần nhỏ hơn từ chuẩn bị vận động trước khi nhấn phím mà riêng cửa sổ thời gian sớm không loại bỏ được. Một bộ giải mã chưa từng thấy phản hồi vẫn phát hiện target với trung vị AUC 0.944.
+\end{itemize}

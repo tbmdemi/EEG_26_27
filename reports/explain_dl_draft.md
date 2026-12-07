@@ -64,14 +64,14 @@ above this level in `tgt_std` or `tgt_dis` points to response-related activity.
 ## Results: RQ3
 
 Numbers from `results/explain/` (runs of 2026-11-21 with the code of commit ac98248). Median RT of correct
-targets: 536 ms (10% of responses before 412 ms, 25% before 461 ms).
+targets: 525 ms over all targets, 536 ms as the median of per-subject medians (10% of responses before 412 ms, 25% before 461 ms).
 
 **Spatial patterns (Figure F5a, cross-subject).** In the `full` window, the most important spatial filter of every
 fold had a centro-parietal positive pattern that resembled the target-minus-standard ERP map (|r| from 0.61 to 0.91,
 median 0.83; positive peaks at CCP2h, PPO1h, PPO2h), and so did 9 of the 10 two most important filters (|r| of at
 least 0.5). In the `early` window, the top filter of three folds peaked at Pz or CP1 with |r| of 0.90 or more, whereas
 fold 0 relied most on a right parieto-occipital pattern (|r| = 0.03) and fold 3 on a left fronto-central one (FCC1h,
-|r| = 0.53). Ablating a single filter reduced test AUC by at most 0.018 (sum over all 16 filters: 0.02 to 0.04 per
+|r| = 0.53). Ablating a single filter reduced test AUC by at most 0.010 in `full` and 0.018 in `early` (sum over all 16 filters: 0.02 to 0.04 per
 fold), and importance was not related to P300 similarity across all filters (Spearman rho = 0.19, p = 0.09 for
 `full`; rho = -0.12, p = 0.29 for `early`). The networks thus spread the information over several redundant filters,
 the most useful of which have a P300-like topography.

@@ -2,31 +2,44 @@
 \section{Phương pháp}
 \label{ch:methods}
 
-Mọi quyết định được chốt trong một protocol viết sẵn trước khi chạy mô hình (Hình~\ref{fig:pipeline}). Mọi bước dùng chung một bản phát hành dữ liệu đã tiền xử lý, và mọi mô hình dùng chung cách chia dữ liệu, chỉ số đánh giá và định dạng đầu ra.
+Mọi quyết định phân tích được chốt trong một protocol viết sẵn trước khi chạy mô hình (Hình~\ref{fig:pipeline}). Mọi bước dùng chung một bản phát hành dữ liệu đã tiền xử lý, và mọi mô hình dùng chung cách chia dữ liệu, chỉ số đánh giá và định dạng đầu ra.
 
 \begin{figure}[H]
 \centering
 \reportfig{F1_pipeline.pdf}
-\caption{Pipeline phân tích (F1). Nhãn R1 đến R5 là vai trò phụ trách trong nhóm (Mục~\ref{ch:contributions}).}
+\caption{Pipeline phân tích (F1). Nhãn R1 đến R5 là vai trò phụ trách từng bước (Mục~\ref{ch:contributions}).}
 \label{fig:pipeline}
 \end{figure}
 
 \subsection{Tiền xử lý}
 \label{sec:preprocessing}
-Tiền xử lý dùng MNE-Python \citep{gramfort2013}. Kênh hỏng (z-score bền vững của độ lệch chuẩn kênh lớn hơn 5, hoặc tín hiệu phẳng) được nội suy, dữ liệu được lọc thông dải 0.1 đến 40~Hz (FIR pha không) và tham chiếu lại về trung bình. ICA Infomax mở rộng được fit trên một bản sao đã lọc thông cao 1~Hz, và các thành phần được ICLabel \citep{piontonachini2019} gán nhãn chớp mắt hoặc cơ với xác suất ít nhất 0.8 bị loại (trung bình 7.5 thành phần mỗi người). Dữ liệu được hạ tần số lấy mẫu xuống 250~Hz và cắt thành epoch từ $-200$ đến 800~ms, hiệu chỉnh baseline $-200$ đến 0~ms; epoch có biên độ đỉnh-đỉnh trên 150~µV bị loại.
+Tiền xử lý dùng MNE-Python \citep{gramfort2013}, gồm các bước:
+\begin{enumerate}
+  \item Nội suy kênh hỏng (tín hiệu phẳng, hoặc z-score bền vững của độ lệch chuẩn kênh lớn hơn 5).
+  \item Lọc thông dải 0.1 đến 40~Hz (FIR pha không) và tham chiếu lại về trung bình.
+  \item Fit ICA Infomax mở rộng trên một bản sao đã lọc thông cao 1~Hz. Loại các thành phần được ICLabel \citep{piontonachini2019} gán nhãn chớp mắt hoặc cơ với xác suất từ 0.8 trở lên (trung bình 7.5 thành phần mỗi người).
+  \item Hạ tần số lấy mẫu xuống 250~Hz, cắt epoch từ $-200$ đến 800~ms, baseline $-200$ đến 0~ms. Loại epoch có biên độ đỉnh-đỉnh trên 150~µV.
+\end{enumerate}
 
 \subsection{Phân tích ERP}
 \label{sec:erp-methods}
-ERP tại Pz, CPz và Cz được lấy trung bình trong từng người và từng lớp, rồi trung bình qua các người với trọng số bằng nhau (SEM tính qua người tham gia). Theo quy tắc mô tả đã được duyệt, với mỗi người chúng tôi chọn điện thế có dấu lớn nhất tại Pz trong khoảng 300 đến 600~ms, riêng cho target và distractor, lấy mẫu đầu tiên nếu bằng nhau. Không lấy trị tuyệt đối, không làm mượt thêm và không nội suy; tần số lấy mẫu 250~Hz cho độ phân giải 4~ms. Các cực đại không dương, cực đại tại hoặc cách biên cửa sổ trong vòng 20~ms, các trường hợp bằng nhau và cực đại không qua kiểm tra cực đại cục bộ được gắn cờ. Mọi ứng viên, kể cả ứng viên có cờ, đều được giữ lại. Biên độ và latency được tóm tắt bằng trung vị [Q1, Q3] qua 35 người cho mỗi lớp, tứ phân vị nội suy tuyến tính. CPz và Cz chỉ là kênh bổ sung và không gộp với Pz. Các phép đo ứng viên này không khẳng định mọi cực đại đều là thành phần P300.
+ERP tại Pz, CPz và Cz được lấy trung bình trong từng người và từng lớp, rồi trung bình qua các người với trọng số bằng nhau; SEM tính qua người tham gia.
+
+Để mô tả đỉnh P300, chúng tôi dùng quy tắc mô tả đã được duyệt. Với mỗi người, chọn điện thế lớn nhất tại Pz trong khoảng 300 đến 600~ms, riêng cho target và distractor. Nếu bằng nhau thì lấy mẫu đầu tiên. Không lấy trị tuyệt đối, không làm mượt và không nội suy; ở 250~Hz độ phân giải thời gian là 4~ms. Một ứng viên bị gắn cờ nếu không dương, nằm tại hoặc cách biên cửa sổ trong vòng 20~ms, bằng nhau với mẫu khác, hoặc không qua kiểm tra cực đại cục bộ. Ứng viên có cờ vẫn được giữ. Biên độ và latency được tóm tắt bằng trung vị [Q1, Q3] qua 35 người, tứ phân vị nội suy tuyến tính. CPz và Cz chỉ là kênh bổ sung, không gộp với Pz. Đây là phép đo mô tả: không khẳng định mọi cực đại đều là P300.
 
 \subsection{Tác vụ và cửa sổ thời gian}
 \label{sec:tasks}
-Tác vụ chính là phân biệt target với standard (\code{tgt_std}). Hai tác vụ đối chứng tách P300 khỏi phản hồi vận động: distractor với standard (\code{dis_std}; hiếm so với thường gặp, cả hai lớp đều không có phản hồi) và target với distractor (\code{tgt_dis}; cả hai đều hiếm, chỉ target có phản hồi). Mọi mô hình được chạy trên cửa sổ \code{full} (0 đến 800~ms) và cửa sổ \code{early} (0 đến 450~ms), kết thúc trước phần lớn các phản hồi (trung vị RT 536~ms; 25\% RT dưới 461~ms).
+Tác vụ chính là phân biệt target với standard (\code{tgt_std}). Hai tác vụ đối chứng giúp tách P300 khỏi việc nhấn phím:
+\begin{itemize}
+  \item distractor với standard (\code{dis_std}): hiếm so với thường gặp, không lớp nào có phản hồi;
+  \item target với distractor (\code{tgt_dis}): cả hai đều hiếm, chỉ target có phản hồi.
+\end{itemize}
+Mọi mô hình chạy trên cửa sổ \code{full} (0 đến 800~ms) và cửa sổ \code{early} (0 đến 450~ms). Cửa sổ sớm kết thúc trước phần lớn các phản hồi (trung vị RT trên mọi target 525~ms; 25\% RT dưới 461~ms).
 
 \subsection{Mô hình}
 \label{sec:classical}
 \label{sec:dl}
-Bảng~\ref{tab:models} tóm tắt bốn mô hình định trước và EEG-Inception, mô hình được thêm sau khi đã có kết quả chính. Mô hình cổ điển dùng scikit-learn \citep{pedregosa2011} và pyRiemann. Mạng sâu được viết bằng PyTorch \citep{paszke2019} theo đúng kiến trúc gốc; đầu vào là epoch đã hạ xuống 128~Hz và chuẩn hoá z-score theo kênh bằng thống kê của tập huấn luyện, huấn luyện bằng Adam (learning rate $10^{-3}$, batch 64), cross-entropy có trọng số lớp và early stopping trên tập validation tách từ dữ liệu huấn luyện (patience 20, tối đa 200 epoch). Không tinh chỉnh siêu tham số.
+Bảng~\ref{tab:models} liệt kê bốn mô hình định trước và EEG-Inception, mô hình được thêm sau khi đã có kết quả chính. Mô hình cổ điển dùng scikit-learn \citep{pedregosa2011} và pyRiemann. Mạng sâu được viết bằng PyTorch \citep{paszke2019} theo đúng kiến trúc gốc. Đầu vào là epoch đã hạ xuống 128~Hz và chuẩn hoá z-score theo kênh bằng thống kê của tập huấn luyện. Mạng được huấn luyện bằng Adam (learning rate $10^{-3}$, batch 64) và cross-entropy có trọng số lớp, dừng sớm theo tập validation tách từ dữ liệu huấn luyện (patience 20, tối đa 200 epoch). Không tinh chỉnh siêu tham số.
 
 \begin{table}[H]
 \centering
@@ -39,21 +52,40 @@ Bảng~\ref{tab:models} tóm tắt bốn mô hình định trước và EEG-Ince
 \midrule
 \code{lda_tw} & Biên độ trung bình mỗi kênh theo các bin 50~ms (2\,032 đặc trưng với \code{full}) & LDA shrinkage, prior bằng nhau \\
 \code{xdawn_rg} & 4 bộ lọc xDAWN mỗi lớp, ma trận hiệp phương sai, không gian tiếp tuyến Riemann (136 đặc trưng) & Hồi quy logistic, trọng số lớp cân bằng \\
-\code{eegnet} & EEGNet-8,2 \citep{lawhern2018}, 3\,258 tham số & Softmax, huấn luyện đầu cuối (end to end) \\
-\code{shallow} & ShallowConvNet \citep{schirrmeister2017}, 204\,402 tham số & Softmax, huấn luyện đầu cuối (end to end) \\
-\code{eeginception} & EEG-Inception \citep{santamaria2020}, 20\,626 tham số; thêm sau, chỉ để bổ sung & Softmax, huấn luyện đầu cuối (end to end) \\
+\code{eegnet} & EEGNet-8,2 \citep{lawhern2018}, 3\,258 tham số & Softmax, huấn luyện đầu cuối \\
+\code{shallow} & ShallowConvNet \citep{schirrmeister2017}, 204\,402 tham số & Softmax, huấn luyện đầu cuối \\
+\code{eeginception} & EEG-Inception \citep{santamaria2020}, 20\,626 tham số; thêm sau, chỉ để bổ sung & Softmax, huấn luyện đầu cuối \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Đánh giá}
 \label{sec:evaluation}
-Trong từng người, mỗi bản ghi được chia theo thứ tự thời gian thành năm đoạn bằng nhau (cross-validation khối 5 fold, không xáo trộn). Giữa người, 35 người được chia thành năm fold cố định (GroupKFold), dùng chung cho mọi mô hình. Chỉ số đánh giá là độ chính xác cân bằng và AUC (mức ngẫu nhiên 0.5), cùng F1 của lớp target làm chỉ số phụ. Đơn vị thống kê là người tham gia (trong từng người: trung bình qua các fold). Với RQ2, mô hình cổ điển tốt nhất và mô hình DL tốt nhất trong bốn mô hình định trước (trung vị độ chính xác cân bằng cao nhất ở cửa sổ \code{full}) được so sánh bằng kiểm định Wilcoxon dấu-hạng hai phía, hiệu chỉnh Holm \citep{holm1979} qua bốn tổ hợp thiết lập và cửa sổ, với hệ số tương quan rank-biserial $r$ làm cỡ hiệu ứng \citep{vallat2018}. Vì EEG-Inception được thêm sau phép so sánh này, nó không được xét khi chọn mô hình DL tốt nhất; cùng kiểm định đó với EEG-Inception thay cho EEGNet được báo như một phân tích độ nhạy.
+Trong từng người, mỗi bản ghi được chia theo thứ tự thời gian thành năm đoạn bằng nhau, dùng làm năm fold của cross-validation khối, không xáo trộn. Giữa người, 35 người được chia thành năm fold cố định (GroupKFold), và mọi mô hình dùng chung các fold này.
+Chỉ số đánh giá là độ chính xác cân bằng và AUC (mức ngẫu nhiên 0.5), cùng F1 của lớp target làm chỉ số phụ. Đơn vị thống kê là người tham gia; trong từng người dùng trung bình qua các fold.
+
+Với RQ2, chúng tôi so sánh mô hình cổ điển tốt nhất với mô hình DL tốt nhất. Cả hai được chọn trong bốn mô hình định trước, theo trung vị độ chính xác cân bằng cao nhất ở cửa sổ \code{full}. Kiểm định dùng Wilcoxon dấu-hạng hai phía, hiệu chỉnh Holm \citep{holm1979} qua bốn tổ hợp thiết lập và cửa sổ, với tương quan rank-biserial $r$ làm cỡ hiệu ứng \citep{vallat2018}. EEG-Inception được thêm sau phép so sánh này nên không được chọn làm mô hình DL tốt nhất; cùng kiểm định đó với EEG-Inception thay cho EEGNet được báo như một phân tích độ nhạy.
 
 \subsection{Giải thích mô hình}
 \label{sec:explain-methods}
-Chúng tôi giải thích EEGNet, mô hình DL tốt nhất, đúng như khi được đánh giá (mỗi người được giải thích bằng các mô hình có người đó trong tập kiểm tra). 16 bộ lọc không gian của EEGNet được chuyển thành activation pattern \citep{haufe2014} và so với bản đồ ERP target trừ standard (250 đến 600~ms) bằng tương quan không gian; độ quan trọng của một bộ lọc là mức giảm AUC kiểm tra khi bỏ bộ lọc đó. Integrated Gradients \citep{sundararajan2017} (64 bước, baseline là trung bình tập huấn luyện) phân bổ hiệu logit của mỗi target được phân loại đúng cho từng kênh và thời điểm. Để tách P300 khỏi phản hồi tay phải, chúng tôi so sánh vùng P300 ở đỉnh đầu (Pz, CPz, POz, CP1, CP2, P1, P2) với vùng vận động trung tâm trái (C3, C1, C5, FC3, CP3) trong bốn bin thời gian; độ tập trung (enrichment) của một vùng là tỉ lệ attribution tuyệt đối của vùng chia cho tỉ lệ số kênh của vùng (1 = một kênh trung bình). EEGNet cũng được huấn luyện và giải thích trên hai tác vụ đối chứng với cùng code và fold. Làm tham chiếu tuyến tính, chúng tôi tính activation pattern của \code{lda_tw}.
+Chúng tôi giải thích EEGNet, mô hình DL tốt nhất, đúng như khi được đánh giá: mỗi người được giải thích bằng các mô hình có người đó trong tập kiểm tra. Chúng tôi dùng ba phương pháp.
+Thứ nhất, 16 bộ lọc không gian của EEGNet được chuyển thành activation pattern \citep{haufe2014} rồi so với bản đồ ERP target trừ standard (250 đến 600~ms) bằng tương quan không gian. Độ quan trọng của một bộ lọc là mức giảm AUC kiểm tra khi bỏ bộ lọc đó. Thứ hai, Integrated Gradients \citep{sundararajan2017} (64 bước, baseline là trung bình tập huấn luyện) phân bổ hiệu logit của mỗi target được phân loại đúng cho từng kênh và thời điểm. Thứ ba, để có một tham chiếu tuyến tính, chúng tôi tính activation pattern của \code{lda_tw}.
+Để tách P300 khỏi phản hồi tay phải, chúng tôi so sánh vùng P300 ở đỉnh đầu (Pz, CPz, POz, CP1, CP2, P1, P2) với vùng vận động trung tâm trái (C3, C1, C5, FC3, CP3) trong bốn bin thời gian. Độ tập trung (enrichment) của một vùng là tỉ lệ attribution tuyệt đối của vùng chia cho tỉ lệ số kênh của vùng, nên 1 nghĩa là bằng một kênh trung bình. EEGNet cũng được huấn luyện và giải thích trên hai tác vụ đối chứng với cùng code và fold.
 
 \subsection{Kiểm tra rò rỉ dữ liệu và nhiễu vận động}
 \label{sec:control-methods}
-Chuẩn bị vận động bắt đầu vài trăm mili giây trước khi nhấn phím, nên cửa sổ \code{early} làm giảm nhưng không loại bỏ được nó. Vì vậy chúng tôi thêm bốn kiểm tra không phụ thuộc vào cửa sổ, đều dùng \code{lda_tw} trong từng người. Ở đây năm đoạn liên tiếp được chia trên trial của cả ba lớp, để mọi lớp được chấm trên cùng một đoạn kiểm tra. (1) Rò rỉ: mô hình được huấn luyện trên baseline trước kích thích ($-200$ đến 0~ms), vốn không chứa thông tin về kích thích, và trên cửa sổ \code{full} với nhãn huấn luyện bị xáo trộn; cả hai phải cho AUC 0.5. (2) Chuyển tác vụ: mô hình huấn luyện trên distractor với standard, trong đó không lớp nào có phản hồi, được kiểm tra trên target với standard; nó chỉ có thể làm được nhờ hoạt động chung của các kích thích hiếm. (3) Thời gian phản ứng: target được chia tại trung vị RT của từng người, vì một cửa sổ cố định chứa nhiều chuẩn bị vận động hơn khi phản hồi nhanh. (4) Lệch bên: nhấn phím tay phải tạo ra chuẩn bị vận động lệch về bán cầu trái, còn P3b đối xứng quanh đường giữa. Chúng tôi lấy trung bình mỗi kênh bên trái với kênh đối xứng bên phải (bỏ hoạt động lệch bên) hoặc lấy một nửa hiệu của chúng (chỉ giữ hoạt động lệch bên). Mỗi kiểm tra được tóm tắt bằng trung vị AUC qua 35 người.
+Chuẩn bị vận động bắt đầu vài trăm mili giây trước khi nhấn phím. Vì vậy cửa sổ \code{early} chỉ làm giảm, không loại bỏ được nó. Chúng tôi thêm bốn kiểm tra không phụ thuộc vào cửa sổ, đều dùng \code{lda_tw} trong từng người. Ở đây năm đoạn được chia trên trial của cả ba lớp, để mọi lớp được chấm trên cùng một đoạn kiểm tra.
+\begin{enumerate}
+  \item \textbf{Rò rỉ.} Huấn luyện trên baseline trước kích thích ($-200$ đến 0~ms), đoạn này không chứa thông tin về kích thích, và trên cửa sổ \code{full} với nhãn huấn luyện bị xáo trộn. Cả hai phải cho AUC 0.5.
+  \item \textbf{Chuyển tác vụ.} Mô hình huấn luyện trên distractor với standard, nơi không lớp nào có phản hồi, được kiểm tra trên target với standard. Nó chỉ làm được nhờ hoạt động chung của các kích thích hiếm.
+  \item \textbf{Thời gian phản ứng.} Target được chia tại trung vị RT của từng người. Một cửa sổ cố định chứa nhiều chuẩn bị vận động hơn khi phản hồi nhanh.
+  \item \textbf{Lệch bên.} Nhấn phím tay phải tạo ra chuẩn bị vận động lệch về bán cầu trái, còn P3b đối xứng quanh đường giữa. Chúng tôi lấy trung bình mỗi kênh trái với kênh đối xứng bên phải (bỏ hoạt động lệch bên), hoặc lấy một nửa hiệu của chúng (chỉ giữ hoạt động lệch bên).
+\end{enumerate}
+Mỗi kiểm tra được tóm tắt bằng trung vị AUC qua 35 người.
+
+Sau khi có kết quả chính, một script riêng (\src{scripts/10_r4_overfit_and_ablation_audit.py}) chạy thêm hai nhóm kiểm tra trên cùng 35 người và cùng fold. Chúng chỉ mang tính bổ sung và không làm thay đổi các mô hình định trước.
+\begin{enumerate}
+  \setcounter{enumi}{4}
+  \item \textbf{Loại bỏ theo không gian.} Chỉ giữ 35 kênh vùng đỉnh và chẩm, tham chiếu lại về trung bình TP9 và TP10, bỏ 92 kênh trán, trung tâm và vận động. Để giảm thêm chuẩn bị vận động trong cửa sổ, chúng tôi còn chỉ giữ target có RT từ 600~ms trở lên. Ở chiều ngược lại, một mô hình chỉ dùng 25 kênh cảm giác vận động (C, FC, FCC, CCP).
+  \item \textbf{Overfitting và điều chuẩn.} So sánh độ chính xác cân bằng trên tập huấn luyện và tập kiểm tra của các mô hình cổ điển, và thử điều chuẩn mạnh hơn: \code{lda_tw} với bin 100~ms, \code{xdawn_rg} với 2 bộ lọc và $C = 0.1$, và $C$ chọn bằng cross-validation lồng 3 fold. Giữa người, chúng tôi còn thử căn tâm lại nhân quả cho \code{xdawn_rg}: trừ đi trung bình lũy tiến của các trial kiểm tra trước đó, không dùng nhãn, của người mới. Cuối cùng chúng tôi thử một mô hình công suất băng tần tùy chọn (\code{bp_svm}: log công suất Welch ở các băng delta, theta, alpha và beta, 508 đặc trưng, với SVM hoặc random forest).
+\end{enumerate}
