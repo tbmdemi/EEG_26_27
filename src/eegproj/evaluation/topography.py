@@ -153,30 +153,40 @@ def summarise_scalp_maps(result, window_s, snapshot_times_s):
 def plot_erp_topomap(result, window_table, config):
     """Return F2 with the Pz ERP (uV, subject SEM) and window-mean scalp maps."""
     conditions = ("standard", "target", "distractor", "target_minus_standard")
-    labels = ("Standard", "Target", "Distractor", "Target - standard")
+    labels = ("Standard", "Target", "Distractor", "Difference")
     colors = {"standard": "tab:blue", "target": "tab:orange", "distractor": "tab:green"}
-    plt.rcParams.update({"font.size": config["erp"]["font_size"]})
-    fig = plt.figure(figsize=(13, 8), layout="constrained")
+    font_size = config["erp"]["font_size"]
+    plt.rcParams.update({"font.size": font_size})
+    # The report inserts this figure at 0.9 of its 16 cm text width.
+    fig = plt.figure(figsize=(5.92, 4.7), layout="constrained")
     grid = fig.add_gridspec(2, len(conditions))
     erp_ax = fig.add_subplot(grid[0, :])
     pz_index = result["channels"].index("Pz")
     n_subjects = len(result["subjects"])
-    for condition in conditions[:-1]:
+    for condition, label in zip(conditions[:-1], labels[:-1]):
         values = result["erps"][condition][:, pz_index, :] * 1e6
         mean = values.mean(axis=0)
         sem = values.std(axis=0, ddof=1) / np.sqrt(n_subjects)
         time_ms = result["times"] * 1000
-        erp_ax.plot(time_ms, mean, label=condition, color=colors[condition])
+        erp_ax.plot(time_ms, mean, label=label, color=colors[condition])
         erp_ax.fill_between(time_ms, mean - sem, mean + sem, color=colors[condition], alpha=0.18)
     erp_ax.axhline(0, color="gray", linewidth=0.6)
     erp_ax.axvline(0, color="gray", linestyle="--", linewidth=0.8)
     start, stop = config["erp"]["topomap_window_s"]
-    erp_ax.axvspan(start * 1000, stop * 1000, color="gray", alpha=0.08, label="topomap interval")
-    erp_ax.set(
-        xlabel="Time from stimulus onset (ms)", ylabel="Pz amplitude (µV)", title="ERP: mean ± SEM across subjects"
-    )
+    erp_ax.axvspan(start * 1000, stop * 1000, color="gray", alpha=0.08, label="Map interval")
+    erp_ax.set(xlabel="Time from stimulus onset (ms)", ylabel="Pz amplitude (µV)")
     erp_ax.set_xlim(result["times"][0] * 1000, result["times"][-1] * 1000)
-    erp_ax.legend(fontsize=10, loc="upper left")
+    erp_ax.legend(
+        fontsize=font_size,
+        loc="lower center",
+        ncols=4,
+        bbox_to_anchor=(0.5, 1.025),
+        borderaxespad=0,
+        columnspacing=1.1,
+        handletextpad=0.45,
+        handlelength=1.15,
+        frameon=False,
+    )
     axes = []
     limit = max(window_table["mean_uv"].abs().max(), np.finfo(float).eps)
     for index, (condition, label) in enumerate(zip(conditions, labels)):
@@ -190,13 +200,17 @@ def plot_erp_topomap(result, window_table, config):
             cmap="RdBu_r",
             vlim=(-limit, limit),
         )
-        ax.set_title(f"{label}\nMean {start * 1000:g}–{stop * 1000:g} ms", fontsize=config["erp"]["font_size"])
+        ax.set_title(label, fontsize=font_size)
         axes.append(ax)
     fig.colorbar(image, ax=axes, shrink=0.7, label="Amplitude (µV)")
     fig.suptitle(
-        f"F2: {n_subjects} subjects\nScalp maps use mean electrode positions in head coordinates",
-        fontsize=config["erp"]["font_size"] + 1,
+        f"Pz ERP across {n_subjects} participants, mean ± SEM\n"
+        f"Scalp potentials over {start * 1000:g}–{stop * 1000:g} ms",
+        fontsize=font_size + 1,
     )
+    # Freeze the layout so PNG and PDF exports use the same axis positions.
+    fig.canvas.draw()
+    fig.set_layout_engine("none")
     return fig
 
 

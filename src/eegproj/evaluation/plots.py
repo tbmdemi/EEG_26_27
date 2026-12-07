@@ -7,6 +7,8 @@ import numpy as np
 
 from .aggregate import F3_MODELS, F3_SETTINGS, F3_WINDOWS, summarise_f3
 
+_FAMILY_COLORS = {"classical": "#9ac3df", "dl": "#f2c185"}
+
 
 def plot_f3(subject_scores, config, output_stem, *, synthetic_test_only=False):
     """Export 2×2 F3 boxplots plus subject dots as PNG (config DPI >=300) and PDF.
@@ -35,8 +37,8 @@ def plot_f3(subject_scores, config, output_stem, *, synthetic_test_only=False):
                         group.loc[group["model"].eq(m)].sort_values("subject")["bal_acc"].to_numpy() for m in F3_MODELS
                     ]
                     boxes = ax.boxplot(data, widths=0.55, whis=1.5, showfliers=False, patch_artist=True)
-                    for index, (values, patch) in enumerate(zip(data, boxes["boxes"]), start=1):
-                        patch.set_facecolor("#9ac3df" if index <= 2 else "#f2c185")
+                    for index, (model, values, patch) in enumerate(zip(F3_MODELS, data, boxes["boxes"]), start=1):
+                        patch.set_facecolor(_FAMILY_COLORS[F3_MODELS[model]])
                         # Display offsets preserve scores and the global random state.
                         offsets = np.linspace(-0.17, 0.17, len(values))
                         ax.scatter(index + offsets, values, s=12, c="#253344", alpha=0.55, zorder=3)

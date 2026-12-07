@@ -153,7 +153,7 @@ def plot_candidate_distribution(candidates, config):
     start, stop = settings["window_s"]
     fig.suptitle(
         f"Exploratory P300 candidates at {settings['primary_channel']}: {len(subjects)} paired subjects\n"
-        f"Maximum in {start * 1000:g}–{stop * 1000:g} ms; flagged points retained; visual QC pending",
+        f"Maximum in {start * 1000:g}–{stop * 1000:g} ms; flagged points retained",
         fontsize=config["erp"]["font_size"] + 1,
     )
     return fig
@@ -199,7 +199,7 @@ def plot_candidate_review(subjects, times, subject_erps, candidates, channels, c
         ax.set_visible(False)
     axes[0, 0].legend(fontsize=10)
     fig.suptitle(
-        f"{primary_channel}: individual ERP candidate review (exploratory; visual QC pending)\n"
+        f"{primary_channel}: individual ERP candidate review (exploratory)\n"
         "Circle = no peak-rule flag; cross / subject * = inspect candidate. Each panel has its own amplitude scale.",
         fontsize=config["erp"]["font_size"] + 1,
     )

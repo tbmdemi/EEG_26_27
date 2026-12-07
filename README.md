@@ -58,7 +58,7 @@ nbstripout --install          # tự xóa output notebook khi commit
 |---|---|---|---|
 | Trịnh Bình Minh | 24022413 | Project Manager + Explainability | [@tbmdemi](https://github.com/tbmdemi) |
 | | | Signal Preprocessing | |
-| Bảo | | ERP & Visualization (R3) | |
+| Nguyễn Xuân Bảo | 24022266 | ERP & Visualization (R3) | [@baohoccode-web](https://github.com/baohoccode-web) |
 | Trần Đức Trung | 24022477 | Classical ML (R4) | [@TrungDev2431](https://github.com/TrungDev2431) |
 | Trần Bùi Hà Giang | 24022314 | Deep Learning (R5) | |
 
